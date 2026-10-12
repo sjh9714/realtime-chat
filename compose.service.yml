@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: chat
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: ${CHAT_DB_PASSWORD:?}
+    ports:
+      - "127.0.0.1:${CHAT_DB_PORT:-15434}:5432"
+    volumes:
+      - service-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat -d chat"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      TZ: Asia/Seoul
+      SPRING_PROFILES_ACTIVE: service
+      DB_HOST: postgres
+      DB_USERNAME: chat
+      DB_PASSWORD: ${CHAT_DB_PASSWORD:?}
+      JWT_SECRET: ${CHAT_JWT_SECRET:?}
+      CHAT_ALLOWED_ORIGINS: http://localhost:${CHAT_WEB_PORT:-4178},http://127.0.0.1:${CHAT_WEB_PORT:-4178}
+    ports:
+      - "127.0.0.1:${CHAT_API_PORT:-18083}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      start_period: 30s
+      timeout: 3s
+      retries: 20
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:${CHAT_API_PORT:-18083}
+        VITE_WS_URL: ws://localhost:${CHAT_API_PORT:-18083}/ws
+        VITE_DEMO_MODE: 'false'
+    ports:
+      - "127.0.0.1:${CHAT_WEB_PORT:-4178}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+volumes:
+  service-db:

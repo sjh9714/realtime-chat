@@ -593,6 +593,7 @@ button:disabled {
 }
 
 .conversation {
+  position: relative;
   display: grid;
   min-width: 0;
   min-height: 0;
@@ -664,13 +665,15 @@ button:disabled {
   padding: 28px clamp(18px, 4vw, 54px);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  overflow-anchor: none;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 /* 아래에 붙이면 넘칠 때 위쪽이 잘린다. 자식들이 줄어들지 않게 막는다 */
 .message-timeline > * { flex: none; }
+.message-timeline > :first-child { margin-top: auto; }
 
 .conversation-empty,
 .no-room,
@@ -1161,3 +1164,40 @@ button:disabled {
   font-family: inherit;
   font-size: 11px;
 }
+
+/* Group actions use the existing surfaces and type scale. */
+.group-create { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.group-create input { min-height: 42px; margin: 8px 0; background: var(--bg); }
+.group-create input, .invite-field input { display: block; width: 100%; min-width: 0; padding: 10px 12px; color: var(--text); border: 1px solid var(--line-firm); border-radius: var(--radius); background: var(--bg); }
+.group-create input::placeholder { color: var(--text-3); }
+.group-create button,
+.group-management button,
+.invite-preview > button:not(.link-action),
+.history-more { min-height: 36px; border: 1px solid var(--line-firm); border-radius: var(--radius); padding: 8px 12px; background: var(--raised); color: var(--text-2); cursor: pointer; }
+.group-create button { width: 100%; }
+.group-management { position: fixed; width: min(560px, calc(100vw - 32px)); max-height: calc(100svh - 48px); overflow: auto; border: 1px solid var(--line-firm); border-radius: 10px; padding: 24px; background: var(--surface); color: var(--text); line-height: 1.65; }
+.group-management::backdrop { background: rgb(0 0 0 / 65%); }
+.group-management header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.group-management h2 { font-size: 20px; margin: 0; }
+.group-management h3 { font-size: 16px; margin: 24px 0 8px; }
+.group-management p { font-size: 14px; }
+.group-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.group-management .danger-text { color: var(--danger); }
+.group-members { padding: 0; margin: 24px 0; list-style: none; }
+.group-members li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.invite-field { display: grid; gap: 8px; margin-top: 16px; }
+.muted { color: var(--text-3); }
+.invite-preview { min-width: 0; overflow-y: auto; padding: clamp(24px, 6vw, 72px); align-self: center; max-height: 100%; }
+.invite-preview h1 { font-size: 28px; overflow-wrap: anywhere; }
+.invite-preview p { line-height: 1.7; }
+.invite-preview .link-action { display: block; margin-top: 12px; }
+.history-more { align-self: center; margin-bottom: 12px; }
+.latest-messages { position: absolute; bottom: 106px; left: 50%; transform: translateX(-50%); z-index: 2; border: 1px solid var(--line-firm); border-radius: 20px; padding: 8px 16px; white-space: nowrap; color: var(--text); background: var(--raised); cursor: pointer; }
+.delivery-unknown { color: var(--warn); }
+.conversation-header h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 800px) {
+  .conversation-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
+  .group-management { padding: 18px; }
+}
+@media (max-height: 680px) { .room-sidebar { overflow-y: auto; } .room-list { flex-shrink: 0; } }

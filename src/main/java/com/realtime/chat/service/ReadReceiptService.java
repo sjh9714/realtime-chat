@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class ReadReceiptService {
 
   private static final String UNREAD_COUNT_KEY = "unread:room:%d:user:%d";

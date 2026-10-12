@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class DltReplayService {
 
   private final KafkaTemplate<String, Object> kafkaTemplate;

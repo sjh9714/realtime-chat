@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { useChatStore } from '../stores/chat-store';
 import type { ChatMessage, ConnectionStatus, Room, UserSummary } from '../types';
 import { DeliveryBadge } from './DeliveryBadge';
-import { inviteUrl } from '../lib/invite';
+import { GroupManagement } from './GroupManagement';
 
 interface ConversationProps {
   token: string;
@@ -13,6 +13,8 @@ interface ConversationProps {
   connectionStatus: ConnectionStatus;
   sendMessage: (options: { content: string; clientMessageId?: string }) => void;
   onOpenRooms: () => void;
+  checkMessage: (roomId: number, key: string) => Promise<void>;
+  loadOlder: (roomId: number) => Promise<void>;
 }
 
 const EMPTY_MESSAGES: ChatMessage[] = [];
@@ -97,7 +99,7 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
       message,
       head: newDay || !runsWith(prev),
       // 실패한 메시지는 다시 보내기 단추가 붙으므로 언제나 꼬리로 둔다
-      tail: !runsWith(next) || message.status === 'FAILED',
+      tail: !runsWith(next) || message.status !== 'PERSISTED',
     });
   });
   return entries;
@@ -110,9 +112,17 @@ export function Conversation({
   connectionStatus,
   sendMessage,
   onOpenRooms,
+  checkMessage,
+  loadOlder,
 }: ConversationProps) {
   const [content, setContent] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [managing, setManaging] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [unseen, setUnseen] = useState(false);
+  const followBottom = useRef(true);
+  const anchor = useRef<{ key: string; top: number } | null>(null);
+  const older = useChatStore(state => state.olderByRoom[room.id]);
   const timelineRef = useRef<HTMLDivElement>(null);
   const messages = useChatStore((state) => state.messagesByRoom[room.id] ?? EMPTY_MESSAGES);
   const onlineIds = useChatStore((state) => state.onlineByRoom[room.id] ?? EMPTY_USER_IDS);
@@ -125,12 +135,34 @@ export function Conversation({
   });
   const lastPersisted = [...messages].reverse().find((message) => message.id !== null);
 
-  useEffect(() => {
-    timelineRef.current?.scrollTo({
-      top: timelineRef.current.scrollHeight,
-      behavior: 'smooth',
-    });
-  }, [messages.length, room.id]);
+  // Preserve the first visible message while older history is prepended.
+  useLayoutEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return;
+    if (anchor.current) {
+      const item = timeline.querySelector<HTMLElement>(`[data-message-key="${anchor.current.key}"]`);
+      if (item) timeline.scrollTop += item.getBoundingClientRect().top - anchor.current.top;
+      anchor.current = null;
+    } else if (followBottom.current) {
+      timeline.scrollTop = timeline.scrollHeight;
+      setUnseen(false);
+    } else {
+      setUnseen(true);
+    }
+  }, [messages]);
+
+  async function previous() {
+    const timeline = timelineRef.current;
+    if (!timeline || loadingOlder) return;
+    const top = timeline.getBoundingClientRect().top;
+    const visible = [...timeline.querySelectorAll<HTMLElement>('[data-message-key]')].find(item => item.getBoundingClientRect().bottom > top);
+    if (visible) anchor.current = { key: visible.dataset.messageKey!, top: visible.getBoundingClientRect().top };
+    followBottom.current = false;
+    setLoadingOlder(true); setHistoryError('');
+    try { await loadOlder(room.id); }
+    catch (error) { anchor.current = null; setHistoryError(error instanceof Error ? error.message : '이전 대화를 가져오지 못했습니다. 다시 시도해주세요.'); }
+    finally { setLoadingOlder(false); }
+  }
 
   useEffect(() => {
     if (lastPersisted?.id) markRead.mutate(lastPersisted.id);
@@ -140,6 +172,7 @@ export function Conversation({
     event.preventDefault();
     const trimmed = content.trim();
     if (!trimmed) return;
+    followBottom.current = true;
     sendMessage({ content: trimmed });
     setContent('');
   }
@@ -165,37 +198,29 @@ export function Conversation({
                 : '오프라인 · 재연결 중'}
           </p>
         </div>
-        {/*
-          초대 링크. 1:1 대화에는 없다. 서버가 DIRECT 방 참여를 거부한다.
-          이게 있어야 이 앱이 "혼자 보는 화면"이 아니라 쓸 수 있는 메신저가 된다.
-        */}
-        {room.type === 'GROUP' && (
-          <button
-            className="invite-copy"
-            type="button"
-            onClick={async () => {
-              await navigator.clipboard.writeText(inviteUrl(room.id));
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 2000);
-            }}
-          >
-            {copied ? '복사했습니다' : '초대 링크 복사'}
-          </button>
-        )}
+        {room.type === 'GROUP' && <button className="invite-copy" type="button" onClick={() => setManaging(true)}>구성원 관리</button>}
         <p className="member-summary">
           {detail.data?.members.map((member) => member.nickname).join(', ') ?? '멤버 확인 중'}
         </p>
       </header>
 
+      {managing && <GroupManagement token={token} roomId={room.id} userId={currentUser.id} onClose={() => setManaging(false)} />}
       <div
         className="message-timeline"
         ref={timelineRef}
+        onScroll={() => {
+          const element = timelineRef.current!;
+          followBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72;
+          if (followBottom.current) setUnseen(false);
+        }}
         role="log"
         aria-label="메시지 타임라인"
         aria-live="polite"
         aria-relevant="additions text"
         tabIndex={0}
       >
+        {older?.hasMore && <button className="history-more" type="button" disabled={loadingOlder} onClick={() => void previous()}>{loadingOlder ? '이전 대화 읽는 중…' : '이전 대화 더 보기'}</button>}
+        {historyError && <p role="alert" className="form-error">{historyError}</p>}
         {messages.length === 0 && (
           <div className="conversation-empty">
             {/* 큐와 DB 이야기를 여기서 하지 않는다. 빈 대화가 할 말은 하나다 */}
@@ -223,6 +248,7 @@ export function Conversation({
               ].filter(Boolean).join(' ')}
               key={entry.key}
               data-status={message.status}
+              data-message-key={message.id ?? message.clientMessageId}
             >
               {/* 묶음의 첫 줄에만 아바타를 그린다. 이어지는 줄은 자리만 비워 나란히 선다 */}
               {!mine && (
@@ -250,9 +276,10 @@ export function Conversation({
                     </span>
                   )}
                 </div>
-                {message.status === 'FAILED' && (
+                {mine && ['FAILED', 'UNKNOWN'].includes(message.status) && (
                   <button className="message-retry" type="button" onClick={() => retry(message)}>다시 보내기</button>
                 )}
+                {mine && message.status === 'UNKNOWN' && <button type="button" className="message-retry" onClick={() => void checkMessage(room.id, message.clientMessageId)}>저장 여부 확인</button>}
                 {message.failureReason && <p className="message-error" role="alert">{message.failureReason}</p>}
               </div>
             </article>
@@ -260,6 +287,11 @@ export function Conversation({
         })}
       </div>
 
+      {unseen && <button type="button" className="latest-messages" onClick={() => {
+        followBottom.current = true;
+        timelineRef.current?.scrollTo({ top: timelineRef.current.scrollHeight });
+        setUnseen(false);
+      }}>최근 대화로 이동</button>}
       <form className="composer" onSubmit={submit}>
         <label className="sr-only" htmlFor="message-content">메시지</label>
         <textarea

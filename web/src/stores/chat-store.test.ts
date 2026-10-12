@@ -128,3 +128,19 @@ describe('chat store delivery reconciliation', () => {
     ]);
   });
 });
+
+it('a delayed failure cannot downgrade an already persisted message', () => {
+  const store = useChatStore.getState();
+  store.clear();
+  store.applyPersistedMessage({ ...optimistic('saved'), id: 77, messageKey: 'key', status: 'PERSISTED' });
+  store.applyFailed({ clientMessageId: 'saved', roomId: 7, status: 'FAILED', code: 'LATE_ERROR', reason: 'late error', failedAt: '2026-10-12T00:00:00Z' });
+  expect(useChatStore.getState().messagesByRoom[7][0].status).toBe('PERSISTED');
+});
+
+it('the same client UUID from different senders never merges their messages', () => {
+  const store = useChatStore.getState();
+  store.clear();
+  store.applyPersistedMessage({ ...optimistic('shared-uuid'), id: 1, status: 'PERSISTED' });
+  store.applyPersistedMessage({ ...optimistic('shared-uuid'), id: 2, senderId: 2, content: '다른 사람', status: 'PERSISTED' });
+  expect(useChatStore.getState().messagesByRoom[7]).toHaveLength(2);
+});

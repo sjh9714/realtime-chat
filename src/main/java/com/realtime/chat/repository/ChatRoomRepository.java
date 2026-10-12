@@ -11,6 +11,14 @@ import org.springframework.data.repository.query.Param;
 
 public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
 
+  @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+  @Query("select r from ChatRoom r where r.id = :id")
+  Optional<ChatRoom> findByIdForUpdate(@Param("id") Long id);
+
+  @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_READ)
+  @Query("select r from ChatRoom r where r.id = :id")
+  Optional<ChatRoom> findByIdForShare(@Param("id") Long id);
+
   // 1:1 채팅방 중복 방지: 두 유저가 이미 DIRECT 방에 함께 있는지 확인
   @Query(
       """

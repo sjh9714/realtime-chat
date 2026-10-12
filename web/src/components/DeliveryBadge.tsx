@@ -10,6 +10,7 @@ const labels: Record<DeliveryStatus, string> = {
   ACCEPTED: '서버 접수',
   PERSISTED: '서버 저장 완료',
   FAILED: '실패',
+  UNKNOWN: '저장 여부 확인 중',
 };
 
 export function DeliveryBadge({ status }: DeliveryBadgeProps) {

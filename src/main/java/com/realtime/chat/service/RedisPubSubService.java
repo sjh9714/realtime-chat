@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class RedisPubSubService {
 
   private final StringRedisTemplate redisTemplate;

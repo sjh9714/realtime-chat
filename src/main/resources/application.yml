@@ -2,6 +2,8 @@ server:
   shutdown: graceful
 
 spring:
+  profiles:
+    default: service
   application:
     name: realtime-chat
 

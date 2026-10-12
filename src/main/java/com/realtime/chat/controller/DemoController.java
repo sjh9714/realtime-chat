@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Profile("e2e & !prod")
+@Profile("e2e & !prod & !service")
 @RequestMapping("/api/demo")
 public class DemoController {
 

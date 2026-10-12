@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class PresenceService {
 
   private static final String SESSION_KEY_FORMAT = "user:presence:%d:session:%s";

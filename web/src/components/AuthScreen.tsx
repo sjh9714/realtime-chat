@@ -53,7 +53,7 @@ export function AuthScreen() {
           <h1 id="auth-heading">팀과 나누는 대화를 한곳에서.</h1>
           {hasPendingInvite() && (
             <p className="auth-invite" role="status">
-              초대받은 대화가 있습니다. 로그인하면 바로 참여합니다.
+              초대받은 대화가 있습니다. 로그인한 뒤 그룹과 참여 규칙을 확인하세요.
             </p>
           )}
         </div>

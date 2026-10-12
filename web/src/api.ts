@@ -2,6 +2,7 @@ import { z, type ZodType } from 'zod';
 import {
   apiErrorBodySchema,
   authResponseSchema,
+  chatMessageSchema,
   messagePageSchema,
   messageSyncSchema,
   roomDetailSchema,
@@ -52,6 +53,7 @@ async function request<T>(
       body.success ? body.data.message ?? '요청을 처리하지 못했습니다.' : '요청을 처리하지 못했습니다.',
     );
   }
+  if (response.status === 204) return undefined as T;
   const rawBody: unknown = await response.json();
   return schema.parse(rawBody);
 }
@@ -86,20 +88,6 @@ export const api = {
   room(token: string, roomId: number) {
     return request(`/api/rooms/${roomId}`, roomDetailSchema, {}, token);
   },
-  /**
-   * 초대 링크로 그룹 방에 참여한다.
-   *
-   * 이미 참여 중이면 서버가 409를 준다. 그건 실패가 아니라 "벌써 됨"이므로
-   * 부르는 쪽에서 성공으로 다룬다(`ChatShell`).
-   */
-  joinRoom(token: string, roomId: number) {
-    return request(
-      `/api/rooms/${roomId}/join`,
-      roomDetailSchema,
-      { method: 'POST' },
-      token,
-    );
-  },
   /** 둘러보기. 데모 인물을 돌아가며 내준다. 창을 두 개 열면 서로 다른 사람이 된다 */
   demoSession() {
     return request('/api/demo/session', authResponseSchema, { method: 'POST' });
@@ -112,8 +100,8 @@ export const api = {
       token,
     );
   },
-  messages(token: string, roomId: number) {
-    return request(`/api/rooms/${roomId}/messages?size=50`, messagePageSchema, {}, token);
+  messages(token: string, roomId: number, cursor?: number) {
+    return request(`/api/rooms/${roomId}/messages?size=50${cursor ? `&cursor=${cursor}` : ""}`, messagePageSchema, {}, token);
   },
   syncMessages(token: string, roomId: number, afterMessageId?: number) {
     const query = afterMessageId !== undefined ? `?afterMessageId=${afterMessageId}&limit=100` : '?limit=100';
@@ -127,6 +115,21 @@ export const api = {
       token,
     );
   },
+  createGroup(token: string, name: string) {
+    return request('/api/rooms/group', roomDetailSchema, { method: 'POST', body: JSON.stringify({ name }) }, token);
+  },
+  issueInvite(token: string, id: number) {
+    return request(`/api/rooms/${id}/invitations`, z.object({ token: z.string(), expiresAt: z.string() }), { method: 'POST' }, token);
+  },
+  revokeInvite(token: string, id: number) { return request(`/api/rooms/${id}/invitations`, z.unknown(), { method: 'DELETE' }, token); },
+  previewInvite(token: string, invite: string) {
+    return request(`/api/invitations/${encodeURIComponent(invite)}`, z.object({ roomId: z.number(), name: z.string(), memberCount: z.number(), historyPolicy: z.literal('ALL_HISTORY'), expiresAt: z.string(), alreadyMember: z.boolean() }), {}, token);
+  },
+  acceptInvite(token: string, invite: string) { return request(`/api/invitations/${encodeURIComponent(invite)}/join`, roomDetailSchema, { method: 'POST' }, token); },
+  leave(token: string, id: number) { return request(`/api/rooms/${id}/members/me`, z.unknown(), { method: 'DELETE' }, token); },
+  kick(token: string, id: number, user: number) { return request(`/api/rooms/${id}/members/${user}`, z.unknown(), { method: 'DELETE' }, token); },
+  transfer(token: string, id: number, userId: number) { return request(`/api/rooms/${id}/owner`, roomDetailSchema, { method: 'POST', body: JSON.stringify({ userId }) }, token); },
+  messageStatus(token: string, id: number, key: string) { return request(`/api/rooms/${id}/messages/status/${encodeURIComponent(key)}`, chatMessageSchema, {}, token); },
   markRead(token: string, roomId: number, lastReadMessageId: number) {
     return fetch(`${API_URL}/api/rooms/${roomId}/read`, {
       method: 'POST',

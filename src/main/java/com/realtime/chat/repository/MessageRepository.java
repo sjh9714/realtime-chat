@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
+  long countByChatRoomIdAndSenderIdNotAndIdGreaterThan(Long roomId, Long senderId, Long messageId);
+
   // 멱등성 체크: 동일 messageKey 존재 여부
   boolean existsByMessageKey(UUID messageKey);
 

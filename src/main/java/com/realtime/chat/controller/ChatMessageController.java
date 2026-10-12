@@ -27,6 +27,7 @@ import org.springframework.stereotype.Controller;
 @Slf4j
 @Controller
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class ChatMessageController {
 
   private static final String MESSAGE_ACK_DESTINATION = "/queue/messages/ack";

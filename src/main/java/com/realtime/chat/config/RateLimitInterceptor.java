@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 // 유저별 초당 메시지 전송 제한 (메시지 폭탄 방지)
 @Slf4j
 @Component
+@org.springframework.context.annotation.Profile("!service")
 public class RateLimitInterceptor implements ChannelInterceptor {
 
   private static final String RATE_LIMIT_KEY_PREFIX = "rate:ws:send:user:";

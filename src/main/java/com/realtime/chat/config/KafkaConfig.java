@@ -25,6 +25,7 @@ import org.springframework.util.backoff.FixedBackOff;
 
 @Slf4j
 @Configuration
+@org.springframework.context.annotation.Profile("!service")
 public class KafkaConfig {
 
   public static final String MESSAGES_TOPIC = "chat.messages";

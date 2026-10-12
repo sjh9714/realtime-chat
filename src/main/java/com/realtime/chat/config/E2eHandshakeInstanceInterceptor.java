@@ -10,7 +10,7 @@ import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.server.HandshakeInterceptor;
 
 @Component
-@Profile("e2e & !prod")
+@Profile("e2e & !prod & !service")
 public class E2eHandshakeInstanceInterceptor implements HandshakeInterceptor {
 
   public static final String INSTANCE_HEADER = "x-app-instance";

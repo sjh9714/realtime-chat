@@ -20,6 +20,7 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 
 @Configuration
+@org.springframework.context.annotation.Profile("!service")
 public class RedisConfig {
 
   public static final String CHAT_ROOM_CHANNEL_PREFIX = "chat:room:";

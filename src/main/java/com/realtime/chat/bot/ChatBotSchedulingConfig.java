@@ -11,6 +11,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * 지금 정기 작업이 필요한 것은 데모의 안내봇뿐이라 여기서만 켠다.
  */
 @Configuration
-@Profile("demo & !prod")
+@Profile("demo & !prod & !service")
 @EnableScheduling
 public class ChatBotSchedulingConfig {}

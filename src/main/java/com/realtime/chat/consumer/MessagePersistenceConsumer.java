@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class MessagePersistenceConsumer {
 
   private final MessagePersistenceService messagePersistenceService;

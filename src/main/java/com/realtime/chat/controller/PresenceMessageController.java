@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 
 @Controller
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class PresenceMessageController {
 
   private final PresenceService presenceService;

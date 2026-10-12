@@ -34,6 +34,7 @@ export const roomDetailSchema = z.object({
   name: z.string().nullable(),
   type: roomTypeSchema,
   createdBy: z.number().int().positive(),
+  ownerId: z.number().int().positive().optional(),
   createdAt: z.string(),
   members: z.array(
     z.object({
@@ -92,7 +93,7 @@ export const persistedAckSchema = z.object({
 export const publishErrorSchema = z.object({
   clientMessageId: z.string().uuid(),
   roomId: z.number().int().positive(),
-  status: z.literal('FAILED'),
+  status: z.enum(['FAILED', 'UNKNOWN']),
   code: z.string().min(1),
   reason: z.string().min(1),
   failedAt: z.string(),

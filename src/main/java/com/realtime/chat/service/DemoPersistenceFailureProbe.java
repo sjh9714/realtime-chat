@@ -9,7 +9,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("e2e & !prod")
+@Profile("e2e & !prod & !service")
 public class DemoPersistenceFailureProbe implements PersistenceFailureProbe {
 
   private static final String KEY_PREFIX = "e2e:fail-next:";

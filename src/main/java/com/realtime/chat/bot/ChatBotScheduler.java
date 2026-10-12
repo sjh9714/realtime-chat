@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Slf4j
 @Component
-@Profile("demo & !prod")
+@Profile("demo & !prod & !service")
 public class ChatBotScheduler {
 
   /** 데모 시드(8_270_101)와 겹치지 않는 임의의 값 */

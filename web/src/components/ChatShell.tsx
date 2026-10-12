@@ -7,7 +7,8 @@ import { useChatSocket } from '../hooks/use-chat-socket';
 import { Conversation } from './Conversation';
 import { CommandPalette } from './CommandPalette';
 import { RoomSidebar } from './RoomSidebar';
-import { takePendingInvite } from '../lib/invite';
+import { pendingInvite } from '../lib/invite';
+import { InvitePreview } from './InvitePreview';
 
 export function ChatShell() {
   const [mobileRoomsOpen, setMobileRoomsOpen] = useState(false);
@@ -47,39 +48,7 @@ export function ChatShell() {
     if (selectedRoomId === null && rooms.data?.length) selectRoom(rooms.data[0].id);
   }, [rooms.data, selectRoom, selectedRoomId]);
 
-  /*
-   * 초대 링크(`?join=12`)를 타고 들어온 경우.
-   *
-   * 이미 참여 중이면 서버가 409를 주는데 그건 실패가 아니다. 방을 열어 주면 된다.
-   * 어느 쪽이든 목록을 다시 받아야 새 방이 사이드바에 뜬다.
-   */
-  const [inviteError, setInviteError] = useState<string | null>(null);
-  useEffect(() => {
-    const roomId = takePendingInvite();
-    if (roomId === null) return;
-    let cancelled = false;
-    void api
-      .joinRoom(session.token, roomId)
-      .catch((error: unknown) => {
-        const status = (error as { status?: number }).status;
-        if (status === 409) return;
-        throw error;
-      })
-      .then(async () => {
-        if (cancelled) return;
-        await queryClient.invalidateQueries({ queryKey: ['rooms', session.userId] });
-        if (!cancelled) selectRoom(roomId);
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setInviteError(
-          error instanceof Error ? error.message : '초대받은 대화에 참여하지 못했습니다.',
-        );
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [queryClient, selectRoom, session.token, session.userId]);
+  const [invite, setInvite] = useState(pendingInvite);
 
   if (me.isLoading) {
     return <main className="loading-screen" id="main-content"><p>채팅 작업 공간을 여는 중…</p></main>;
@@ -106,7 +75,10 @@ export function ChatShell() {
       currentUser={me.data}
       rooms={rooms.data ?? []}
       roomsError={rooms.error instanceof Error ? rooms.error.message : null}
-      inviteError={inviteError}
+      invitation={invite ? <InvitePreview token={session.token} invite={invite} onDone={id => {
+        setInvite(null);
+        if (id !== undefined) selectRoom(id);
+      }} /> : null}
       selectedRoomId={selectedRoomId}
       selectRoom={selectRoom}
       connectionStatus={connectionStatus}
@@ -128,7 +100,7 @@ interface ConnectedChatShellProps {
   currentUser: { id: number; nickname: string };
   rooms: Awaited<ReturnType<typeof api.rooms>>;
   roomsError: string | null;
-  inviteError: string | null;
+  invitation: React.ReactNode;
   selectedRoomId: number | null;
   selectRoom: (roomId: number | null) => void;
   connectionStatus: ReturnType<typeof useChatStore.getState>['connectionStatus'];
@@ -143,7 +115,7 @@ function ConnectedChatShell({
   currentUser,
   rooms,
   roomsError,
-  inviteError,
+  invitation,
   selectedRoomId,
   selectRoom,
   connectionStatus,
@@ -152,7 +124,7 @@ function ConnectedChatShell({
   setMobileRoomsOpen,
   onLogout,
 }: ConnectedChatShellProps) {
-  const { sendMessage } = useChatSocket({ token, currentUser, selectedRoomId });
+  const { sendMessage, checkMessage, loadOlder } = useChatSocket({ token, currentUser, selectedRoomId });
   const selectedRoom = rooms.find((room) => room.id === selectedRoomId) ?? null;
 
   return (
@@ -195,15 +167,17 @@ function ConnectedChatShell({
             <p className="connection-notice" role="status">{connectionNotice}</p>
           )}
           {roomsError && <p className="connection-notice notice-error" role="alert">{roomsError}</p>}
-          {inviteError && <p className="connection-notice notice-error" role="alert">{inviteError}</p>}
         </div>
-        {selectedRoom ? (
+        {invitation ?? (selectedRoom ? (
           <Conversation
+            key={selectedRoom.id}
             token={token}
             currentUser={currentUser}
             room={selectedRoom}
             connectionStatus={connectionStatus}
             sendMessage={sendMessage}
+            checkMessage={checkMessage}
+            loadOlder={loadOlder}
             onOpenRooms={() => setMobileRoomsOpen(true)}
           />
         ) : (
@@ -211,9 +185,9 @@ function ConnectedChatShell({
             <button className="mobile-room-trigger" type="button" onClick={() => setMobileRoomsOpen(true)}>대화 목록</button>
             <p className="eyebrow">No conversation selected</p>
             <h1>대화를 선택하거나 새로 시작하세요.</h1>
-            <p>닉네임만 검색되며 이메일은 다른 사용자에게 노출되지 않습니다.</p>
+            <p>그룹을 만들고 초대 링크를 나누거나, 받은 초대 링크로 참여하세요.</p>
           </main>
-        )}
+        ))}
       </section>
     </div>
   );

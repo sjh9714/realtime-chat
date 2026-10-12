@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class ChatRoomService {
 
   private final ChatRoomRepository chatRoomRepository;

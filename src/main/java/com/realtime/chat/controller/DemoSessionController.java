@@ -34,7 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
  * <p>프로파일 {@code demo}에서만 뜬다. 비밀번호 없이 토큰을 내주므로 운영에 있으면 안 된다.
  */
 @RestController
-@Profile("demo & !prod")
+@Profile("demo & !prod & !service")
 @RequestMapping("/api/demo")
 @RequiredArgsConstructor
 public class DemoSessionController {

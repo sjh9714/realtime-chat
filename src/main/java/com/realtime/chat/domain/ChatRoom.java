@@ -35,10 +35,23 @@ public class ChatRoom {
   @OneToMany(mappedBy = "chatRoom", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<ChatRoomMember> members = new ArrayList<>();
 
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "owner_id")
+  private User owner;
+
+  @Column(name = "closed_at")
+  private LocalDateTime closedAt;
+
+  public void transferOwner(User owner) { this.owner = owner; }
+  public void close() { this.closedAt = LocalDateTime.now(); }
+  public boolean isClosed() { return closedAt != null; }
+  public void removeMember(Long userId) { this.members.removeIf(m -> m.getUser().getId().equals(userId)); }
+
   public ChatRoom(String name, RoomType type, User createdBy) {
     this.name = name;
     this.type = type;
     this.createdBy = createdBy;
+    this.owner = createdBy;
   }
 
   @PrePersist

@@ -12,6 +12,10 @@ interface ChatState {
   connectionStatus: ConnectionStatus;
   messagesByRoom: Record<number, ChatMessage[]>;
   historyCursorByRoom: Record<number, number>;
+  olderByRoom: Record<number, { hasMore: boolean; cursor: number | null }>;
+  setOlderPage: (roomId: number, hasMore: boolean, cursor: number | null) => void;
+  forgetRoom: (roomId: number) => void;
+  markUnknown: (roomId: number, clientMessageId: string, reason?: string) => void;
   completeHistorySync: (roomId: number, cursor: number) => void;
   onlineByRoom: Record<number, number[]>;
   connectionNotice: string | null;
@@ -34,10 +38,11 @@ function mergeMessage(list: ChatMessage[], incoming: ChatMessage): ChatMessage[]
   const existingIndex = list.findIndex(
     (message) =>
       (incoming.id !== null && message.id === incoming.id) ||
-      message.clientMessageId === incoming.clientMessageId,
+      (message.clientMessageId === incoming.clientMessageId && message.senderId === incoming.senderId),
   );
   const next = [...list];
   if (existingIndex >= 0) {
+    if (next[existingIndex].status === 'PERSISTED' && incoming.status !== 'PERSISTED') return next;
     next[existingIndex] = { ...next[existingIndex], ...incoming, failureReason: undefined };
   } else {
     next.push(incoming);
@@ -70,6 +75,7 @@ export const useChatStore = create<ChatState>((set) => ({
   connectionStatus: 'OFFLINE',
   messagesByRoom: {},
   historyCursorByRoom: {},
+  olderByRoom: {},
   onlineByRoom: {},
   connectionNotice: null,
   completeHistorySync: (roomId, cursor) => set((state) => ({
@@ -78,6 +84,14 @@ export const useChatStore = create<ChatState>((set) => ({
       [roomId]: Math.max(state.historyCursorByRoom[roomId] ?? 0, cursor),
     },
   })),
+  setOlderPage: (roomId, hasMore, cursor) => set(state => ({ olderByRoom: { ...state.olderByRoom, [roomId]: { hasMore, cursor } } })),
+  forgetRoom: (roomId) => set(state => {
+    const messages = { ...state.messagesByRoom }; delete messages[roomId];
+    const cursors = { ...state.historyCursorByRoom }; delete cursors[roomId];
+    const older = { ...state.olderByRoom }; delete older[roomId];
+    return { messagesByRoom: messages, historyCursorByRoom: cursors, olderByRoom: older, selectedRoomId: state.selectedRoomId === roomId ? null : state.selectedRoomId };
+  }),
+  markUnknown: (roomId, key, reason) => set(state => updateByClientId(state, roomId, key, message => message.status === 'PERSISTED' ? message : ({ ...message, status: 'UNKNOWN', failureReason: reason }))),
   selectRoom: (selectedRoomId) => set({ selectedRoomId }),
   setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
   setConnectionNotice: (connectionNotice) => set({ connectionNotice }),
@@ -118,7 +132,7 @@ export const useChatStore = create<ChatState>((set) => ({
     ),
   applyPersistedAck: (ack) =>
     set((state) =>
-      updateByClientId(state, ack.roomId, ack.clientMessageId, (message) => ({
+      updateByClientId(state, ack.roomId, ack.clientMessageId, (message) => message.status === 'PERSISTED' ? message : ({
         ...message,
         id: ack.messageId,
         messageKey: ack.messageKey,
@@ -136,9 +150,9 @@ export const useChatStore = create<ChatState>((set) => ({
     })),
   applyFailed: (error) =>
     set((state) =>
-      updateByClientId(state, error.roomId, error.clientMessageId, (message) => ({
+      updateByClientId(state, error.roomId, error.clientMessageId, (message) => message.status === 'PERSISTED' ? message : ({
         ...message,
-        status: 'FAILED',
+        status: error.status,
         failureReason: error.reason,
       })),
     ),
@@ -148,6 +162,7 @@ export const useChatStore = create<ChatState>((set) => ({
       connectionStatus: 'OFFLINE',
       messagesByRoom: {},
       historyCursorByRoom: {},
+      olderByRoom: {},
       onlineByRoom: {},
       connectionNotice: null,
     }),

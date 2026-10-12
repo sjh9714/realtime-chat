@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/rooms")
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class PresenceController {
 
   private final PresenceService presenceService;

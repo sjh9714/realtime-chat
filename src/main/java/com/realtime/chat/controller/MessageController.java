@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/rooms/{roomId}")
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class MessageController {
 
   private final MessageService messageService;

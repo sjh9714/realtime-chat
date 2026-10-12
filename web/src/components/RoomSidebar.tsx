@@ -38,6 +38,7 @@ export function RoomSidebar({
   onSelectRoom,
   onCloseMobile,
 }: RoomSidebarProps) {
+  const [groupName, setGroupName] = useState('');
   const [nickname, setNickname] = useState('');
   const queryClient = useQueryClient();
   const search = useQuery({
@@ -56,6 +57,16 @@ export function RoomSidebar({
     },
   });
 
+  const createGroup = useMutation({
+    mutationFn: () => api.createGroup(token, groupName.trim()),
+    onSuccess: async room => {
+      await queryClient.invalidateQueries({ queryKey: ['rooms'] });
+      onSelectRoom(room.id);
+      setGroupName('');
+      onCloseMobile();
+    },
+  });
+
   return (
     <aside className="room-sidebar" aria-label="대화 목록">
       <header className="sidebar-header">
@@ -68,8 +79,14 @@ export function RoomSidebar({
         </button>
       </header>
 
+      <form className="group-create" onSubmit={event => { event.preventDefault(); if (groupName.trim()) createGroup.mutate(); }}>
+        <label htmlFor="group-name">그룹 이름</label>
+        <input id="group-name" value={groupName} onChange={event => setGroupName(event.target.value)} maxLength={100} placeholder="예: 화요일 백엔드 스터디" required />
+        <button type="submit" disabled={!groupName.trim() || createGroup.isPending}>{createGroup.isPending ? '만드는 중…' : '그룹 만들기'}</button>
+        {createGroup.error && <p className="form-error" role="alert">{createGroup.error.message}</p>}
+      </form>
       <section className="user-search" aria-labelledby="user-search-heading">
-        <label id="user-search-heading" htmlFor="nickname-search">새 대화</label>
+        <label id="user-search-heading" htmlFor="nickname-search">일대일 대화</label>
         <input
           id="nickname-search"
           type="search"
@@ -98,9 +115,10 @@ export function RoomSidebar({
         )}
       </section>
 
+      {createRoom.error && <p className="form-error" role="alert">{createRoom.error.message}</p>}
       <nav className="room-list" aria-label="내 채팅방">
         <p className="room-list-label">대화 {rooms.length}</p>
-        {rooms.length === 0 && <p className="empty-copy">닉네임을 검색해 첫 대화를 시작해 보세요.</p>}
+        {rooms.length === 0 && <p className="empty-copy">그룹을 만들거나 초대 링크로 참여해 보세요.</p>}
         {rooms.map((room) => (
           <button
             type="button"

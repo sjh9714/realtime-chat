@@ -1,0 +1,23 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+  jpa:
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+management:
+  health:
+    redis:
+      enabled: false
+  endpoint:
+    health:
+      show-details: when_authorized
+      show-components: when_authorized
+logging:
+  level:
+    com.realtime.chat: INFO
+    org.springframework.web.socket: INFO

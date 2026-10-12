@@ -40,7 +40,7 @@ import java.util.UUID;
  */
 @Slf4j
 @Configuration
-@Profile("demo & !prod")
+@Profile("demo & !prod & !service")
 public class DemoDataConfig {
 
   public static final String DEMO_PASSWORD = "demo-password";

@@ -30,6 +30,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@org.springframework.context.annotation.Profile("!service")
 public class MessagePersistenceService {
 
   private final MessageRepository messageRepository;

@@ -1,6 +1,6 @@
 export type RoomType = 'DIRECT' | 'GROUP';
 export type MessageType = 'TEXT' | 'IMAGE' | 'FILE' | 'SYSTEM';
-export type DeliveryStatus = 'SENDING' | 'ACCEPTED' | 'PERSISTED' | 'FAILED';
+export type DeliveryStatus = 'SENDING' | 'ACCEPTED' | 'PERSISTED' | 'FAILED' | 'UNKNOWN';
 export type ConnectionStatus = 'CONNECTING' | 'ONLINE' | 'OFFLINE';
 
 export interface AuthResponse {
@@ -40,6 +40,7 @@ export interface RoomDetail {
   name: string | null;
   type: RoomType;
   createdBy: number;
+  ownerId?: number;
   createdAt: string;
   members: RoomMember[];
 }
@@ -91,7 +92,7 @@ export interface PersistedAck {
 export interface PublishError {
   clientMessageId: string;
   roomId: number;
-  status: 'FAILED';
+  status: 'FAILED' | 'UNKNOWN';
   code: string;
   reason: string;
   failedAt: string;

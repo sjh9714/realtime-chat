@@ -30,7 +30,7 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-@Profile("demo & !prod")
+@Profile("demo & !prod & !service")
 @RequiredArgsConstructor
 public class ChatBotListener {
 
