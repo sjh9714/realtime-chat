@@ -11,7 +11,12 @@ const output = process.env.BENCH_OUTPUT ?? 'docs/evidence/service-v1-2026-10-12/
 const pg = query => execFileSync('docker', ['exec', db, 'psql', '-U', 'chat', '-d', 'chat', '-At', '-c', query], { encoding: 'utf8' }).trim();
 mkdirSync(output, { recursive: true });
 pg('CREATE EXTENSION IF NOT EXISTS pg_stat_statements');
-const metadata = { date: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), patch: execFileSync('git', ['diff', '--stat'], { encoding: 'utf8' }).trim(), node: process.version, machine: { platform: platform(), arch: arch(), cpu: cpus()[0].model, cores: cpus().length, memory: totalmem() }, postgres: pg('SELECT version()'), workload: '4 private rooms, 12 users, 3 users per room; 50 seed messages per room; each worker sends 1 STOMP message and reads room list + sync history each iteration; closed loop, no think time', stages: [1, 4, 12], iterationsPerWorker: 20, repetitions: 3, warmup: 'same workload, run 0 excluded', queryStats: 'per measured run; includes all application SQL, excludes setup; pg_stat_activity sampled about every 100ms; sampling may miss shorter waits' };
+const metadata = { date: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), patch: execFileSync('git', ['diff', '--stat'], { encoding: 'utf8' }).trim(), node: process.version, machine: { platform: platform(), arch: arch(), cpu: cpus()[0].model, cores: cpus().length, memory: totalmem() }, postgres: pg('SELECT version()'), workload: '4 private rooms, 12 users, 3 users per room; 50 seed messages per room; each worker sends 1 STOMP message and reads room list + sync history each iteration; closed loop, no think time', stages: [1, 4, 12], iterationsPerWorker: 100, repetitions: 3, warmup: 'same workload, run 0 excluded', queryStats: 'per measured run; includes all application SQL, excludes setup; pg_stat_activity sampled about every 100ms; sampling may miss shorter waits' };
+metadata.containerRuntime = {
+  docker: execFileSync('docker', ['info', '--format', '{{.ServerVersion}}; CPUs={{.NCPU}}; Memory={{.MemTotal}}'], { encoding: 'utf8' }).trim(),
+  appImage: execFileSync('docker', ['inspect', db.replace('-postgres-', '-app-'), '--format', '{{.Image}}'], { encoding: 'utf8' }).trim(),
+  java: execFileSync('docker', ['exec', db.replace('-postgres-', '-app-'), 'java', '--version'], { encoding: 'utf8' }).trim(),
+};
 writeFileSync(`${output}/environment.json`, JSON.stringify(metadata, null, 2));
 async function http(path, user, data, method = data === undefined ? 'GET' : 'POST') {
   const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(user ? { Authorization: `Bearer ${user.token}` } : {}) }, body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(10000) });
@@ -55,7 +60,7 @@ async function socket(user, room) {
   }), close: () => client.deactivate() };
 }
 for (let run = 0; run <= 3; run++) {
-  const users = [], rooms = [], clients = [], rows = [];
+  const users = [], rooms = [], clients = [], rows = [], stageDurations = [];
   for (let i = 0; i < 12; i++) users.push(await required('/api/auth/signup', null, { email: `${crypto.randomUUID()}@example.com`, password: 'LocalMeasure123!', nickname: `측정 팀원 ${i}` }));
   for (let r = 0; r < 4; r++) {
     const owner = users[r * 3]; const room = await required('/api/rooms/group', owner, { name: `측정 ${run} 그룹 ${r}` }); rooms.push(room.id);
@@ -83,10 +88,11 @@ for (let run = 0; run <= 3; run++) {
           await timed('history_sync_http', async () => (await http(`/api/rooms/${room}/messages/sync?afterMessageId=0&limit=100`, user)).status);
         }
       }));
-      console.log(JSON.stringify({ run, concurrency, elapsedMs: performance.now() - started, requests: rows.filter(r => r.concurrency === concurrency).length }));
+      const stage = { run, concurrency, elapsedMs: performance.now() - started, requests: rows.filter(r => r.concurrency === concurrency).length };
+      stageDurations.push(stage); console.log(JSON.stringify(stage));
     }
     const locks = stop();
     const queries = pg("select coalesce(json_agg(t),'[]') from (select query,calls,rows,total_exec_time,mean_exec_time,shared_blks_hit,shared_blks_read from pg_stat_statements where dbid=(select oid from pg_database where datname=current_database()) and query not like '%pg_stat_%' order by total_exec_time desc limit 30)t");
-    writeFileSync(`${output}/run-${run}.json`, JSON.stringify({ countsBefore: counts, samples: rows, lockSamples: locks, queries: JSON.parse(queries) }, null, 2));
+    writeFileSync(`${output}/run-${run}.json`, JSON.stringify({ countsBefore: counts, samples: rows, stageDurations, lockSamples: locks, queries: JSON.parse(queries) }, null, 2));
   } finally { await Promise.all(clients.map(c => c.close())); }
 }
