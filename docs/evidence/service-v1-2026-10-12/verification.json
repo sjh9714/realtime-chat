@@ -1,0 +1,312 @@
+{
+  "scope": "local service implementation; no deployment",
+  "backend": {
+    "tests": 114,
+    "failures": 0,
+    "skipped": 0,
+    "testSuites": [
+      {
+        "name": "com.realtime.chat.AuthIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.AuthServiceTest",
+        "tests": 4,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ChatMessageControllerTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ChatMessageProducerTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ChatRoomIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ChatRoomServiceTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ConsumerRecoveryIntegrationTest",
+        "tests": 4,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.DltReplayIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.DltReplayServiceTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.DocumentationGuardTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.E2eHandshakeInstanceInterceptorTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.JwtTokenProviderTest",
+        "tests": 4,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.MessageIntegrationTest",
+        "tests": 8,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.MessageOrderingIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.MessagePersistenceCacheFailureIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.MessagePersistenceConsumerPublishTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.MessagePersistenceServiceTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.PresenceIntegrationTest",
+        "tests": 3,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.PresenceMessageControllerTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.PresenceServiceTest",
+        "tests": 4,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ProdDemoProfileBoundaryIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ProdE2eProfileBoundaryIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.PublicDemoProfileBoundaryIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.RateLimitInterceptorTest",
+        "tests": 5,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ReadReceiptIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ReadReceiptServiceTest",
+        "tests": 8,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.RedisPubSubServiceTest",
+        "tests": 5,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ServiceGroupIntegrationTest",
+        "tests": 9,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.ServiceMigrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.StompExceptionHandlerTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.StompRateLimitFailureNotifierTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.UserIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.WebSocketAckIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.WebSocketAuthInterceptorTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.WebSocketAuthorizationInterceptorTest",
+        "tests": 7,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.WebSocketEventListenerTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.WebSocketPersistedAckIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.WebSocketSubscribeAuthorizationIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.realtime.chat.bot.ChatBotRulesTest",
+        "tests": 6,
+        "failures": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "frontendUnit": {
+    "tests": 17,
+    "failures": 0
+  },
+  "runtime": "PostgreSQL 16, Java 21, built React/Nginx containers; no Redis/Kafka for default service",
+  "e2e": {
+    "tests": 12,
+    "failures": 0,
+    "viewport": "1280x720 desktop and Pixel 7 mobile",
+    "additional": "375x667 signup scroll reaches submit; keyboard dialog focus returns; closed mobile sidebar is hidden; reduced-motion history recovery"
+  },
+  "measurement": {
+    "warmupRuns": 1,
+    "measuredRuns": 3,
+    "stages": [
+      1,
+      4,
+      12
+    ],
+    "iterationsPerWorker": 100,
+    "systemErrors": 0
+  },
+  "sourceLogs": {
+    "backend": {
+      "command": "./gradlew test",
+      "artifact": "backend-outcomes.txt"
+    },
+    "e2e": {
+      "command": "npx playwright test -c playwright.service.config.ts",
+      "artifact": "e2e-outcomes.txt"
+    }
+  },
+  "verifiedAt": "2026-10-13",
+  "shutdown": {
+    "checkedAt": "2026-10-13T00:05:42.772842+00:00",
+    "containers": [
+      {
+        "name": "chat-v1-web-1",
+        "status": "exited",
+        "exitCode": 0,
+        "finishedAt": "2026-10-13T00:05:08.77226001Z"
+      },
+      {
+        "name": "chat-v1-app-1",
+        "status": "exited",
+        "exitCode": 143,
+        "finishedAt": "2026-10-13T00:05:09.13630326Z"
+      },
+      {
+        "name": "chat-v1-postgres-1",
+        "status": "exited",
+        "exitCode": 0,
+        "finishedAt": "2026-10-13T00:05:09.323024885Z"
+      }
+    ],
+    "volume": {
+      "name": "chat-v1_service-db",
+      "preserved": true
+    },
+    "ports": {
+      "4178": "closed",
+      "18083": "closed",
+      "15434": "closed"
+    },
+    "dockerEngine": "stopped; docker info could not connect"
+  },
+  "applicationRevision": "5a46cd8e933c7470cdcc18e1661f62771942b7b9",
+  "revisionNote": "Application source verified before commit; remaining changes are documentation, evidence and measurement output handling."
+}

@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-12T07:53:28.019Z",
+  "revision": "fea9ec838ea73ac999b285d81ce19bd86fa68896",
+  "patch": "README.md                                 | 61 ++++++++++++----------\n docs/ARCHITECTURE.md                      |  2 +\n docs/DESIGN.md                            |  2 +\n docs/LIMITATIONS.md                       |  2 +\n docs/PERF_RESULT.md                       |  2 +\n docs/RUNBOOK.md                           |  2 +\n docs/SERVICE_GUIDE.md                     | 86 +++++++++++++++++++------------\n docs/STUDY_GUIDE.md                       |  2 +\n docs/STUDY_GUIDE_BEGINNER.md              |  2 +\n docs/TESTING.md                           |  2 +\n docs/assets/architecture/request-flow.svg | 16 +++---\n 11 files changed, 108 insertions(+), 71 deletions(-)",
+  "node": "v22.23.2",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memory": 17179869184
+  },
+  "postgres": "PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "workload": "4 private rooms, 12 users, 3 users per room; 50 seed messages per room; each worker sends 1 STOMP message and reads room list + sync history each iteration; closed loop, no think time",
+  "stages": [
+    1,
+    4,
+    12
+  ],
+  "iterationsPerWorker": 100,
+  "repetitions": 3,
+  "warmup": "same workload, run 0 excluded",
+  "queryStats": "per measured run; includes all application SQL, excludes setup; pg_stat_activity sampled about every 100ms; sampling may miss shorter waits",
+  "containerRuntime": {
+    "docker": "29.4.3; CPUs=10; Memory=8321712128",
+    "appImage": "sha256:653db532b3d75e2f1e74a68d207e50a9784ad38a7f6366ffda958757f0194920",
+    "java": "openjdk 21.0.12.1 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)"
+  }
+}

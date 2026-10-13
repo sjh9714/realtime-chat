@@ -1,66 +1,71 @@
 # Realtime Chat
 
-> 방을 만들고, 메시지를 주고받고, 다시 접속해 대화를 이어가는 실시간 채팅 서비스
+> 초대받은 팀원이 이전 논의를 읽고 함께 대화를 이어가는 그룹 채팅 서비스
 
-Realtime Chat은 브라우저에서 대화방을 만들고 참여자끼리 메시지를 나누는 개인 프로젝트입니다. 로그인과 대화방 목록부터 실시간 송수신, 이전 대화 조회까지 하나의 웹 화면에서 체험할 수 있습니다.
+Realtime Chat은 소규모 스터디와 프로젝트팀을 위한 개인 프로젝트입니다. 그룹 생성부터 초대, 메시지 송수신, 기록 조회, 구성원 관리와 퇴장까지 브라우저에서 사용할 수 있습니다. 기존 일대일 대화도 유지합니다.
 
 ## 어떤 서비스를 만들었나요?
 
-채팅을 사용하는 사람은 메시지를 보낸 뒤 어디까지 처리됐는지 알고 싶고, 잠깐 연결이 끊겨도 대화를 이어가고 싶습니다.
-
-이 프로젝트는 메시지 전송 상태를 보여주고, 방에 다시 들어오거나 연결이 복구되면 이전 대화를 불러오는 흐름을 제공합니다. 두 브라우저 창을 열면 서로 다른 사용자의 대화를 직접 확인할 수 있습니다.
+늦게 합류한 팀원도 지난 논의를 읽을 수 있고, 연결이 끊긴 사람은 저장된 대화로 돌아올 수 있어야 합니다. 초대한 사람만 참여하며, 퇴장하거나 내보내진 사람은 이후 대화와 기록에 접근할 수 없습니다.
 
 ## 대화 흐름
 
-로그인 또는 둘러보기 → 대화방 만들기·참여 → 메시지 보내기 → 전송 상태 확인 → 이전 대화 이어보기
+1. 계정을 만들고 그룹 이름을 정합니다. 생성자가 방장입니다.
+2. 방장이 초대 링크를 발급하고 팀원에게 공유합니다.
+3. 팀원은 로그인 후 기록 공개 범위를 확인하고 참여합니다.
+4. 메시지를 나누고 전송 상태와 이전 대화를 확인합니다.
+5. 방장은 초대와 구성원을 관리합니다. 방장을 넘기고 나가거나, 마지막 구성원이 나가 그룹을 종료합니다.
 
 ## 화면과 주요 기능
 
-![Realtime Chat에서 두 사용자가 대화하는 화면](docs/assets/screens/demo-desktop.png)
+![Realtime Chat에서 초대한 팀원과 대화하는 화면](docs/assets/screens/demo-desktop.png)
 
-실제 로컬 서비스의 두 사용자 화면입니다. 메시지 아래의 **'서버 저장 완료'**는 서버에 기록됐다는 뜻이며, 상대방의 수신이나 읽음 확인을 뜻하지 않습니다.
+로컬 실제 API를 사용하는 화면입니다. **서버 저장 완료**는 DB에 기록됐다는 뜻이며 상대방의 수신·읽음 확인이 아닙니다.
 
 | 기능 | 사용자가 할 수 있는 일 |
 |---|---|
-| 계정·둘러보기 | 계정으로 접속하거나 데모 사용자로 서비스를 체험합니다. |
-| 대화방 | 대화방을 만들고 목록에서 참여할 방을 선택합니다. |
-| 메시지 | 방의 참여자에게 메시지를 보내고 실시간으로 새 대화를 확인합니다. |
-| 전송 상태 | 메시지 접수와 서버 저장 상태를 구분해 봅니다. |
-| 대화 이력 | 이전 메시지를 조회하고 재접속 뒤 대화를 이어봅니다. |
+| 그룹과 초대 | 그룹을 만들고 7일간 유효한 초대로 참여합니다. 방장은 링크를 폐기·재발급합니다. |
+| 메시지 | 실시간으로 대화하고 저장 상태를 확인합니다. 불확실한 전송은 조회하거나 같은 요청으로 다시 보냅니다. |
+| 대화 기록 | 참여 전 대화도 읽고 이전 페이지를 불러옵니다. 재연결·탭 복귀 시 놓친 기록을 보충합니다. |
+| 구성원 관리 | 방장 이전, 내보내기, 퇴장을 처리합니다. 마지막 구성원이 나가면 그룹이 종료됩니다. |
+
+<details>
+<summary>모바일 그룹 관리</summary>
+
+<img src="docs/assets/screens/group-management-mobile.png" alt="방장이 초대와 구성원을 관리하는 모바일 화면" width="320" />
+
+</details>
 
 ## 현재 범위
 
-웹 텍스트 채팅과 대화 이력 조회를 제공합니다. 상대방 읽음 확인이나 모든 접속 환경에서의 전달을 보장하는 서비스는 아닙니다. 로컬 데모와 테스트 환경에서 사용하는 개인 프로젝트이며 실제 이용자 규모나 운영 성과를 제시하지 않습니다.
+텍스트 그룹 채팅과 이전 기록을 제공합니다. 이미지·파일, 검색, 상대방별 읽음, 공개방은 첫 버전에 포함하지 않습니다. 단일 서버의 로컬 검증이며 실제 이용자 수요나 운영 규모를 확인한 서비스는 아닙니다.
 
 ## 로컬에서 실행하기
 
-Docker가 필요합니다.
+Python 3와 Docker가 필요합니다.
 
-```bash
-cp .env.example .env
-# .env의 CHAT_DB_PASSWORD와 JWT_SECRET을 로컬 전용 값으로 설정
-docker compose -p chat-rebuild -f docker-compose.demo.yml up -d --build --wait
+```sh
+python3 scripts/init-service-env.py
+docker compose --env-file .env.service -p chat-service -f compose.service.yml up -d --build --wait
 ```
 
-`http://localhost:14173`을 두 창에서 열고 둘러보기로 들어가 대화합니다. 데모 실행에는 PostgreSQL·Kafka·Redis가 함께 포함됩니다.
+`http://localhost:4178`을 별도 브라우저나 시크릿 창 두 개에서 열고 계정을 만듭니다. 한 계정이 만든 그룹의 초대 링크로 다른 계정이 참여합니다. API는 `http://localhost:18083`입니다. 생성한 `.env.service`는 Git에 올리지 않으며 기존 파일은 덮어쓰지 않습니다.
 
-```bash
+```sh
 # 종료하되 대화 데이터 보존
-docker compose -p chat-rebuild -f docker-compose.demo.yml stop
+docker compose --env-file .env.service -p chat-service -f compose.service.yml stop
 ```
-
-일반 데모에는 테스트용 장애 주입 기능이 노출되지 않습니다. 별도 테스트 환경과 상세 실행 명령은 아래 개발 자료를 참고합니다.
 
 ## 사용 기술
 
 | 영역 | 기술 |
 |---|---|
 | 웹 | React · TypeScript · Vite |
-| API·실시간 통신 | Java 21 · Spring Boot · WebSocket |
-| 데이터·실행 | PostgreSQL · Kafka · Redis · Docker Compose |
+| API·실시간 통신 | Java 21 · Spring Boot · Spring MVC · JPA · WebSocket/STOMP |
+| 데이터·실행 | PostgreSQL · Docker Compose |
 
 ## 개발 자료
 
-[서비스와 코드 안내](docs/SERVICE_GUIDE.md) · [실행·문제 확인](docs/RUNBOOK.md) · [검증 기록](docs/VERIFICATION.md) · [처리 구조](docs/ARCHITECTURE.md) · [화면 이미지 출처](docs/assets/README.md)
+[서비스와 코드 안내](docs/SERVICE_GUIDE.md) · [검증 기록](docs/VERIFICATION.md) · [과거 분산 처리 실험](docs/ARCHITECTURE.md) · [이미지 출처](docs/assets/README.md)
 
-개인 프로젝트로 AI 지원 구현과 로컬 검증을 진행했습니다. 메시지 처리 방식과 실험의 상세 내용은 개발 문서에 분리해 두었습니다.
+개인 프로젝트로 AI 지원 구현과 로컬 검증을 진행했습니다. 기술 선택과 실험 기록은 개발 문서에서 설명합니다.

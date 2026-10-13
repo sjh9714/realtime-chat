@@ -1,3 +1,5 @@
+> 과거 Kafka·Redis 실험 문서입니다. 2026-10-12부터 기본 그룹 서비스는 [현재 코드 안내](SERVICE_GUIDE.md)와 [검증 기록](VERIFICATION.md)을 기준으로 읽습니다. 아래 기록을 새 서비스의 성능이나 기본 실행 방법으로 해석하지 않습니다.
+
 # Limitations
 
 이 문서는 Realtime Chat이 아직 주장하지 않는 것을 분리합니다. 새 benchmark 수치는 실제 실행과 raw

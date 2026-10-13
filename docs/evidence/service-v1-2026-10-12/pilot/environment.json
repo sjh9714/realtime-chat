@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-12T07:51:21.561Z",
+  "revision": "b300c978fc39bfbba8dc9fd525e02ff07816d24b",
+  "patch": "README.md                                 | 61 ++++++++++++----------\n docs/ARCHITECTURE.md                      |  2 +\n docs/DESIGN.md                            |  2 +\n docs/LIMITATIONS.md                       |  2 +\n docs/PERF_RESULT.md                       |  2 +\n docs/RUNBOOK.md                           |  2 +\n docs/SERVICE_GUIDE.md                     | 86 +++++++++++++++++++------------\n docs/STUDY_GUIDE.md                       |  2 +\n docs/STUDY_GUIDE_BEGINNER.md              |  2 +\n docs/TESTING.md                           |  2 +\n docs/assets/architecture/request-flow.svg | 16 +++---\n 11 files changed, 108 insertions(+), 71 deletions(-)",
+  "node": "v22.23.2",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memory": 17179869184
+  },
+  "postgres": "PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "workload": "4 private rooms, 12 users, 3 users per room; 50 seed messages per room; each worker sends 1 STOMP message and reads room list + sync history each iteration; closed loop, no think time",
+  "stages": [
+    1,
+    4,
+    12
+  ],
+  "iterationsPerWorker": 20,
+  "repetitions": 3,
+  "warmup": "same workload, run 0 excluded",
+  "queryStats": "per measured run; includes all application SQL, excludes setup; pg_stat_activity sampled about every 100ms; sampling may miss shorter waits"
+}

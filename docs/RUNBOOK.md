@@ -1,3 +1,5 @@
+> 과거 Kafka·Redis 실험 문서입니다. 2026-10-12부터 기본 그룹 서비스는 [현재 코드 안내](SERVICE_GUIDE.md)와 [검증 기록](VERIFICATION.md)을 기준으로 읽습니다. 아래 기록을 새 서비스의 성능이나 기본 실행 방법으로 해석하지 않습니다.
+
 # Realtime Chat Runbook
 
 이 문서는 로컬 검증과 면접 설명을 위한 장애 대응 절차 초안입니다. 실제 production 운영 체계나 SLO를

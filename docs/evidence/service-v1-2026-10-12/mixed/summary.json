@@ -1,0 +1,411 @@
+{
+  "percentileMethod": "nearest rank on sorted samples; successful requests only",
+  "warmupExcluded": 0,
+  "runs": [
+    {
+      "run": 1,
+      "raw": "run-1.json",
+      "countsBefore": {
+        "messages": 5672,
+        "rooms": 59,
+        "users": 126
+      },
+      "outcomes": {
+        "success": 5100
+      },
+      "stageDurations": [
+        {
+          "run": 1,
+          "concurrency": 1,
+          "elapsedMs": 960.3214589999989,
+          "requests": 300
+        },
+        {
+          "run": 1,
+          "concurrency": 4,
+          "elapsedMs": 1269.0823750000018,
+          "requests": 1200
+        },
+        {
+          "run": 1,
+          "concurrency": 12,
+          "elapsedMs": 2231.1798339999987,
+          "requests": 3600
+        }
+      ],
+      "lockSampleCount": 26,
+      "maxObservedLockWaiters": 3,
+      "operations": [
+        {
+          "concurrency": 1,
+          "operation": "history_sync_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.399,
+          "successP95ms": 4.76,
+          "successMaxMs": 7.737750000000233
+        },
+        {
+          "concurrency": 1,
+          "operation": "room_list_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.133,
+          "successP95ms": 4.101,
+          "successMaxMs": 5.7927920000001905
+        },
+        {
+          "concurrency": 1,
+          "operation": "stomp_save_ack",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.572,
+          "successP95ms": 4.577,
+          "successMaxMs": 6.303667000000132
+        },
+        {
+          "concurrency": 4,
+          "operation": "history_sync_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 4.039,
+          "successP95ms": 7.349,
+          "successMaxMs": 18.489958999998635
+        },
+        {
+          "concurrency": 4,
+          "operation": "room_list_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.392,
+          "successP95ms": 5.862,
+          "successMaxMs": 18.349040999999488
+        },
+        {
+          "concurrency": 4,
+          "operation": "stomp_save_ack",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.785,
+          "successP95ms": 7.635,
+          "successMaxMs": 23.161667000000307
+        },
+        {
+          "concurrency": 12,
+          "operation": "history_sync_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 7.203,
+          "successP95ms": 13.405,
+          "successMaxMs": 23.159875000001193
+        },
+        {
+          "concurrency": 12,
+          "operation": "room_list_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 5.046,
+          "successP95ms": 9.608,
+          "successMaxMs": 18.86475000000064
+        },
+        {
+          "concurrency": 12,
+          "operation": "stomp_save_ack",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 8.061,
+          "successP95ms": 15.759,
+          "successMaxMs": 25.911291999997047
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "raw": "run-2.json",
+      "countsBefore": {
+        "messages": 7584,
+        "rooms": 63,
+        "users": 138
+      },
+      "outcomes": {
+        "success": 5100
+      },
+      "stageDurations": [
+        {
+          "run": 2,
+          "concurrency": 1,
+          "elapsedMs": 901.1135829999985,
+          "requests": 300
+        },
+        {
+          "run": 2,
+          "concurrency": 4,
+          "elapsedMs": 1183.523874999999,
+          "requests": 1200
+        },
+        {
+          "run": 2,
+          "concurrency": 12,
+          "elapsedMs": 2254.7491660000014,
+          "requests": 3600
+        }
+      ],
+      "lockSampleCount": 25,
+      "maxObservedLockWaiters": 5,
+      "operations": [
+        {
+          "concurrency": 1,
+          "operation": "history_sync_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.25,
+          "successP95ms": 4.815,
+          "successMaxMs": 6.475709000002098
+        },
+        {
+          "concurrency": 1,
+          "operation": "room_list_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.873,
+          "successP95ms": 4.554,
+          "successMaxMs": 5.344374999996944
+        },
+        {
+          "concurrency": 1,
+          "operation": "stomp_save_ack",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.245,
+          "successP95ms": 4.495,
+          "successMaxMs": 7.095417000000452
+        },
+        {
+          "concurrency": 4,
+          "operation": "history_sync_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.95,
+          "successP95ms": 6.953,
+          "successMaxMs": 11.057624999997643
+        },
+        {
+          "concurrency": 4,
+          "operation": "room_list_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.037,
+          "successP95ms": 5.452,
+          "successMaxMs": 11.038416999999754
+        },
+        {
+          "concurrency": 4,
+          "operation": "stomp_save_ack",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.635,
+          "successP95ms": 7.627,
+          "successMaxMs": 11.091458999999304
+        },
+        {
+          "concurrency": 12,
+          "operation": "history_sync_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 6.99,
+          "successP95ms": 15.028,
+          "successMaxMs": 39.40849999999773
+        },
+        {
+          "concurrency": 12,
+          "operation": "room_list_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 4.679,
+          "successP95ms": 9.545,
+          "successMaxMs": 24.395166999998764
+        },
+        {
+          "concurrency": 12,
+          "operation": "stomp_save_ack",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 7.854,
+          "successP95ms": 17.652,
+          "successMaxMs": 46.71033300000272
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "raw": "run-3.json",
+      "countsBefore": {
+        "messages": 9496,
+        "rooms": 67,
+        "users": 150
+      },
+      "outcomes": {
+        "success": 5100
+      },
+      "stageDurations": [
+        {
+          "run": 3,
+          "concurrency": 1,
+          "elapsedMs": 1041.1715410000033,
+          "requests": 300
+        },
+        {
+          "run": 3,
+          "concurrency": 4,
+          "elapsedMs": 1030.5890839999993,
+          "requests": 1200
+        },
+        {
+          "run": 3,
+          "concurrency": 12,
+          "elapsedMs": 1899.9150420000005,
+          "requests": 3600
+        }
+      ],
+      "lockSampleCount": 23,
+      "maxObservedLockWaiters": 4,
+      "operations": [
+        {
+          "concurrency": 1,
+          "operation": "history_sync_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.596,
+          "successP95ms": 6.44,
+          "successMaxMs": 17.45537499999773
+        },
+        {
+          "concurrency": 1,
+          "operation": "room_list_http",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 3.083,
+          "successP95ms": 5.549,
+          "successMaxMs": 11.253958000001148
+        },
+        {
+          "concurrency": 1,
+          "operation": "stomp_save_ack",
+          "attempts": 100,
+          "outcomes": {
+            "success": 100
+          },
+          "successP50ms": 2.428,
+          "successP95ms": 5.737,
+          "successMaxMs": 10.094375000000582
+        },
+        {
+          "concurrency": 4,
+          "operation": "history_sync_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.444,
+          "successP95ms": 6.713,
+          "successMaxMs": 13.132792000000336
+        },
+        {
+          "concurrency": 4,
+          "operation": "room_list_http",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 2.813,
+          "successP95ms": 4.688,
+          "successMaxMs": 8.338082999998733
+        },
+        {
+          "concurrency": 4,
+          "operation": "stomp_save_ack",
+          "attempts": 400,
+          "outcomes": {
+            "success": 400
+          },
+          "successP50ms": 3.017,
+          "successP95ms": 5.859,
+          "successMaxMs": 10.268000000000029
+        },
+        {
+          "concurrency": 12,
+          "operation": "history_sync_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 6.157,
+          "successP95ms": 11.427,
+          "successMaxMs": 22.44183300000077
+        },
+        {
+          "concurrency": 12,
+          "operation": "room_list_http",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 4.178,
+          "successP95ms": 8.38,
+          "successMaxMs": 17.092082999999548
+        },
+        {
+          "concurrency": 12,
+          "operation": "stomp_save_ack",
+          "attempts": 1200,
+          "outcomes": {
+            "success": 1200
+          },
+          "successP50ms": 6.898,
+          "successP95ms": 13.641,
+          "successMaxMs": 26.658583000000363
+        }
+      ]
+    }
+  ]
+}

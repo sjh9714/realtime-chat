@@ -1,0 +1,7 @@
+{
+  "scenario": "host JVM stopped, same PostgreSQL volume, newly built Docker app started",
+  "savedIdRetained": true,
+  "sameClientMessageIdReturnsSameRow": true,
+  "messageCount": 1,
+  "source": "actual HTTP API"
+}

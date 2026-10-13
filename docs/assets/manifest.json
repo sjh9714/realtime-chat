@@ -1,8 +1,12 @@
 {
-  "capturedAt": "2026-10-02",
-  "conditions": "실제 로컬 demo 프로필. web/scripts/capture-readme-screen.mjs가 생성한 두 합성 계정의 대화. 메시지 저장 배지는 실제 서버 응답.",
+  "capturedAt": "2026-10-13",
+  "conditions": "실제 service 프로필의 초대·그룹 대화·구성원 관리, 합성 계정, 이미지 내용 편집 없음",
   "sha256": {
-    "screens/demo-desktop.png": "f9a687c585d5fc95741197cd63d3d8d35797827205d27e3b730f3db23df0b066",
-    "architecture/request-flow.svg": "81c9d1a11fec2a7456d20eb61994cb54601c906eeb51131ee885284e1a96ac61"
+    "screens/demo-desktop.png": "a4bb8b3724ac64b64d333d58ef3fe23477127998d5e335ce9972189a271274b9",
+    "screens/conversation.png": "f9a687c585d5fc95741197cd63d3d8d35797827205d27e3b730f3db23df0b066",
+    "screens/group-management-mobile.png": "5bf39845164ec4b608e219c08d008b0f6ce88d50b5d3ed3a09f44489c91dfc84",
+    "architecture/persist-before-broadcast.png": "ea64dec6d5b18cda3fd0c2b00602cf12f3adbdef37e62bd388e226fe42dc4106",
+    "architecture/request-flow.svg": "81e95959ed29d6b11a0e63b5bb0541745bd1411396a6d5fe8c40d53d7623f02e",
+    "architecture/overview-2026.svg": "dcfdb33c2ca3062800c313c18f914e02a97ba5f2368fb7151aad6bc0071eb7e6"
   }
 }
