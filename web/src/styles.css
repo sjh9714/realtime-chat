@@ -140,6 +140,8 @@ a:focus-visible {
 
 .auth-shell {
   display: grid;
+  height: 100svh;
+  overflow-y: auto;
   grid-template-columns: minmax(0, 1.4fr) minmax(360px, 0.6fr);
   min-height: 100svh;
   background: var(--surface);
@@ -960,6 +962,7 @@ button:disabled {
 
   .sidebar-layer {
     position: fixed;
+    visibility: hidden;
     z-index: 30;
     top: 0;
     bottom: 0;
@@ -970,6 +973,7 @@ button:disabled {
   }
 
   .sidebar-layer.sidebar-open {
+    visibility: visible;
     transform: translateX(0);
   }
 

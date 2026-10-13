@@ -99,3 +99,48 @@ test('폐기한 초대는 로그인 후에도 참여할 수 없다', async ({ pa
   await expect(page.getByRole('alert')).toContainText('만료');
   await expect(page.getByRole('button', { name: '초대 수락하고 참여' })).toHaveCount(0);
 });
+
+test('저장되지 않은 전송을 확인한 뒤 같은 식별값으로 다시 보낸다', async ({ page, request }) => {
+  const user = await account(request);
+  const room = await call(request, user, '/api/rooms/group', { name: '재전송 스터디' });
+  let interrupted = false;
+  await page.routeWebSocket('**/ws', socket => {
+    const server = socket.connectToServer();
+    socket.onMessage(frame => {
+      if (!interrupted && frame.toString().includes('다시 보낼 논의')) {
+        interrupted = true;
+        socket.close(); server.close();
+      } else server.send(frame);
+    });
+  });
+  await open(page, user);
+  await page.getByLabel('메시지', { exact: true }).fill('다시 보낼 논의');
+  await page.getByRole('button', { name: '보내기', exact: true }).click();
+  const row = page.getByRole('log').locator('.message-row').filter({ hasText: '다시 보낼 논의' });
+  await expect(row).toHaveAttribute('data-status', 'UNKNOWN');
+  const pending = await page.evaluate(id => JSON.parse(sessionStorage.getItem(`relay.pending.${id}`) ?? '[]')[0], user.userId);
+  await page.getByRole('button', { name: '저장 여부 확인', exact: true }).click();
+  await expect(row).toContainText('아직 저장된 메시지를 찾지 못했습니다.');
+  expect((await call(request, user, `/api/rooms/${room.id}/messages`)).messages).toHaveLength(0);
+  await expect(page.getByLabel('메시지', { exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: '다시 보내기', exact: true }).click();
+  await expect(row).toHaveAttribute('data-status', 'PERSISTED');
+  const history = await call(request, user, `/api/rooms/${room.id}/messages`);
+  expect(history.messages).toHaveLength(1);
+  expect(history.messages[0].clientMessageId).toBe(pending.clientMessageId);
+});
+
+test('작은 모바일 화면에서도 가입 버튼까지 스크롤해 계정을 만든다', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await page.getByRole('tab', { name: '계정 만들기' }).click();
+  await page.mouse.wheel(0, 700);
+  const submit = page.getByRole('button', { name: '계정 만들고 시작하기' });
+  await expect.poll(async () => submit.evaluate(e => e.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+  await page.getByLabel('닉네임', { exact: true }).fill('작은 화면 팀원');
+  await page.getByLabel('이메일').fill(`${crypto.randomUUID()}@example.com`);
+  await page.getByLabel('비밀번호').fill('Password123!');
+  await submit.click();
+  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

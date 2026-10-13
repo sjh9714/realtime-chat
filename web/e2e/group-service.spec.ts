@@ -27,6 +27,7 @@ test('그룹 생성부터 초대, 대화, 강퇴, 방장 이전과 마지막 퇴
   await page.getByLabel('그룹 이름').fill('함께 공부하는 방');
   await page.getByRole('button', { name: '그룹 만들기' }).click();
   await send(page, '처음 참여하는 사람도 이 논의를 볼 수 있어요');
+  if (info.project.name === 'mobile') await expect(page.getByLabel('그룹 이름')).toBeHidden();
   const manage = page.getByRole('button', { name: '구성원 관리' });
   await manage.focus();
   await page.keyboard.press('Enter');
@@ -49,11 +50,13 @@ test('그룹 생성부터 초대, 대화, 강퇴, 방장 이전과 마지막 퇴
     await send(member, '반가워요');
     await page.getByRole('button', { name: '관리 닫기' }).click();
     await expect(page.getByRole('log').getByText('반가워요')).toBeVisible();
+    await expect(page.getByLabel('읽지 않은 메시지 1개')).toHaveCount(0);
     await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))));
     await page.screenshot({ path: `artifacts/group-chat-${info.project.name}.png` });
     const a11y = await new AxeBuilder({ page }).analyze();
     expect(a11y.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([]);
     await page.getByRole('button', { name: '구성원 관리' }).click();
+    await expect(page.getByRole('button', { name: '팀원 내보내기', exact: true })).toBeVisible();
     await page.screenshot({ path: `artifacts/group-management-${info.project.name}.png`, animations: 'disabled' });
     const dialogA11y = await new AxeBuilder({ page }).analyze();
     expect(dialogA11y.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([]);

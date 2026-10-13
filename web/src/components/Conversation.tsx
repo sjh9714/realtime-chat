@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
 import { useChatStore } from '../stores/chat-store';
 import type { ChatMessage, ConnectionStatus, Room, UserSummary } from '../types';
@@ -116,6 +116,7 @@ export function Conversation({
   loadOlder,
 }: ConversationProps) {
   const [content, setContent] = useState('');
+  const queryClient = useQueryClient();
   const [managing, setManaging] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [historyError, setHistoryError] = useState('');
@@ -129,9 +130,11 @@ export function Conversation({
   const detail = useQuery({
     queryKey: ['room', room.id],
     queryFn: () => api.room(token, room.id),
+    refetchInterval: 10000,
   });
   const markRead = useMutation({
     mutationFn: (messageId: number) => api.markRead(token, room.id, messageId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['rooms'] }),
   });
   const lastPersisted = [...messages].reverse().find((message) => message.id !== null);
 
@@ -165,7 +168,7 @@ export function Conversation({
   }
 
   useEffect(() => {
-    if (lastPersisted?.id) markRead.mutate(lastPersisted.id);
+    if (lastPersisted?.id && followBottom.current) markRead.mutate(lastPersisted.id);
   }, [lastPersisted?.id, room.id]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -210,8 +213,10 @@ export function Conversation({
         ref={timelineRef}
         onScroll={() => {
           const element = timelineRef.current!;
+          const wasFollowing = followBottom.current;
           followBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72;
           if (followBottom.current) setUnseen(false);
+          if (!wasFollowing && followBottom.current && lastPersisted?.id) markRead.mutate(lastPersisted.id);
         }}
         role="log"
         aria-label="메시지 타임라인"
@@ -291,6 +296,7 @@ export function Conversation({
         followBottom.current = true;
         timelineRef.current?.scrollTo({ top: timelineRef.current.scrollHeight });
         setUnseen(false);
+        if (lastPersisted?.id) markRead.mutate(lastPersisted.id);
       }}>최근 대화로 이동</button>}
       <form className="composer" onSubmit={submit}>
         <label className="sr-only" htmlFor="message-content">메시지</label>
