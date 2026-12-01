@@ -4,10 +4,24 @@
 
 [포트폴리오 상세](https://sjh9714.vercel.app/projects/realtime-chat) · [서비스 · 코드 안내](docs/SERVICE_GUIDE.md) · [구조 설명](docs/ARCHITECTURE.md) · [Redis 구성의 한계](docs/REDIS_LIMITATIONS.md) · [검증 기록](docs/VERIFICATION.md)
 
-| 항목 | 내용 |
-|---|---|
-| 구분 | 개인 프로젝트 · 설계 · 구현 · 다중 노드 장애 재현 및 측정 전체 (2026.02 ~ 2026.12) |
-| 기술 | Java 21 · Spring Boot 3.4 · WebSocket(STOMP) · Apache Kafka · Redis 7 Pub/Sub · PostgreSQL 16 · React 19 · Zustand |
+<table>
+  <thead>
+    <tr>
+      <th width="12%">항목</th>
+      <th width="88%">내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>구분</td>
+      <td>개인 프로젝트 · 설계 · 구현 · 다중 노드 장애 재현 및 측정 전체 (2026.02 ~ 2026.12)</td>
+    </tr>
+    <tr>
+      <td>기술</td>
+      <td>Java 21 · Spring Boot 3.4 · WebSocket(STOMP) · Apache Kafka · Redis 7 Pub/Sub · PostgreSQL 16 · React 19 · Zustand</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 서비스 소개와 주요 화면
 
