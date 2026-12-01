@@ -1,0 +1,158 @@
+# 측정용 스택. 이 파일 하나로 뜬다.
+#
+#   docker compose -p chat-bench -f compose.bench.yml up -d --build --wait gateway
+#
+# 하는 일
+# - 실험 구성으로 띄운다. 앱 2대가 Kafka 와 Redis 를 거쳐 메시지를 저장하고 전달한다.
+# - 컨테이너마다 CPU 와 메모리를 제한한다. 제한 값은 측정 결과와 함께 기록된다.
+# - 호스트 포트는 게이트웨이 하나(18090)만 연다. /ws/app-1, /ws/app-2 로 접속할 앱을 고를 수 있다.
+# - 볼륨을 만들지 않는다. `docker compose down` 만으로 흔적 없이 내려간다.
+# - 수정 전 코드를 같은 조건에서 띄울 때는 APP_BUILD_CONTEXT 로 그 소스 폴더를 가리킨다.
+x-app: &app
+  build:
+    context: ${APP_BUILD_CONTEXT:-.}
+  environment: &app-env
+    SPRING_PROFILES_ACTIVE: e2e
+    DB_HOST: postgres
+    DB_PORT: 5432
+    DB_USERNAME: chat
+    DB_PASSWORD: ${CHAT_DB_PASSWORD:?CHAT_DB_PASSWORD is required}
+    # 옛 커밋은 접속 정보를 설정 파일에 적어 두었다. 같은 값을 쓰도록 덮어쓴다.
+    SPRING_DATASOURCE_USERNAME: chat
+    SPRING_DATASOURCE_PASSWORD: ${CHAT_DB_PASSWORD:?CHAT_DB_PASSWORD is required}
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+    CHAT_ALLOWED_ORIGINS: http://localhost:18090
+    LOGGING_LEVEL_COM_REALTIME_CHAT: INFO
+    LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SOCKET: INFO
+    JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+  healthcheck:
+    # 옛 이미지에는 curl 이 없다. 포트가 열렸는지만 본다.
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+    interval: 3s
+    timeout: 3s
+    retries: 60
+    start_period: 15s
+  cpus: 2.0
+  mem_limit: 2g
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: chat-bench-postgres
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all"]
+    environment:
+      POSTGRES_DB: chat
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: ${CHAT_DB_PASSWORD:?CHAT_DB_PASSWORD is required}
+      # 데이터는 컨테이너 안에 둔다. 컨테이너를 내리면 함께 사라진다.
+      PGDATA: /pgdata
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    cpus: 2.0
+    mem_limit: 2g
+
+  redis:
+    image: redis:7-alpine
+    container_name: chat-bench-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    cpus: 1.0
+    mem_limit: 512m
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: chat-bench-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms512m -Xmx1g
+    # 이미지가 선언한 볼륨 자리에 tmpfs 를 올려 이름 없는 볼륨이 남지 않게 한다. Kafka 로그는 메모리에 쌓인다.
+    tmpfs:
+      - /var/lib/kafka/data:mode=1777
+      - /etc/kafka/secrets:mode=1777
+      - /mnt/shared/config:mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 8s
+      retries: 20
+      start_period: 20s
+    cpus: 2.0
+    mem_limit: 2g
+
+  app-1:
+    <<: *app
+    container_name: chat-bench-app-1
+    environment:
+      <<: *app-env
+      CHAT_E2E_INSTANCE_ID: app-1
+
+  app-2:
+    <<: *app
+    container_name: chat-bench-app-2
+    environment:
+      <<: *app-env
+      CHAT_E2E_INSTANCE_ID: app-2
+    # 두 앱이 동시에 뜨면 옛 커밋은 스키마 초기화가 서로 부딪힌다. 한 대씩 차례로 띄운다.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      app-1:
+        condition: service_healthy
+
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: chat-bench-gateway
+    volumes:
+      - ./docker/e2e-gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:18090:8080"
+    depends_on:
+      app-1:
+        condition: service_healthy
+      app-2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/gateway-health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    cpus: 1.0
+    mem_limit: 256m
