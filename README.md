@@ -13,16 +13,13 @@
 
 소규모 팀이 1:1과 그룹 대화를 오가는 실시간 채팅 서비스입니다. 서버가 2대로 나뉘어도 방장은 7일 유효 초대 링크 발급 · 권한 이전 · 내보내기를 수행할 수 있고, 사용자는 전송 접수(`ACCEPTED`)와 DB 저장 완료(`PERSISTED`) 상태를 구분해 보며, 연결이 끊겼다 돌아와도 놓친 메시지를 자동으로 이어 받습니다.
 
-![Realtime Chat에서 초대한 팀원과 대화하는 화면](docs/assets/screens/demo-desktop.png)
-
-<details>
-<summary>대화 상세 · 모바일 그룹 관리 화면 보기</summary>
-
-![그룹 대화 화면](docs/assets/screens/conversation.png)
-
-<img src="docs/assets/screens/group-management-mobile.png" alt="방장이 초대와 구성원을 관리하는 모바일 화면" width="300" />
-
-</details>
+<table>
+  <tr>
+    <td align="center" width="39%" valign="top"><img src="docs/assets/screens/conversation.png" alt="Realtime Chat 1:1 대화와 서버 저장 완료 상태 표시 화면" width="100%" /><br/><sub><b>1. 1:1 실시간 대화</b><br/>DB 커밋 뒤 <code>서버 저장 완료</code> 표시</sub></td>
+    <td align="center" width="39%" valign="top"><img src="docs/assets/screens/demo-desktop.png" alt="Realtime Chat 그룹 생성과 팀 대화 화면" width="100%" /><br/><sub><b>2. 그룹 채팅 · 방 생성</b><br/>다중 서버(app-1 · app-2) 실시간 전파</sub></td>
+    <td align="center" width="22%" valign="top"><img src="docs/assets/screens/group-management-mobile.png" alt="방장이 7일 초대 링크와 구성원을 관리하는 모바일 화면" width="145" /><br/><sub><b>3. 구성원 · 초대 관리</b><br/>7일 링크 · 방장 권한 이전</sub></td>
+  </tr>
+</table>
 
 | 기능 | 사용자 흐름 | 연결 컨트롤러 · 핵심 서비스 |
 |---|---|---|
@@ -39,14 +36,7 @@
 
 ## 메시지 생명주기와 재연결 순서
 
-```text
-[송신] Client ──STOMP──▶ app-1 ──Kafka(key=roomId)──▶ MessagePersistenceConsumer
-                                                           │ 1. PostgreSQL 커밋 (실패 시 ACK 보류 · 발행 안 함)
-                                                           ▼ 2. message ID 포함 Redis Pub/Sub 발행
-                                                    app-1 · app-2 ──▶ 전체 구독자 화면 전달 (PERSISTED)
-
-[재연결] 5초 단절 후 복구: (1) 실시간 구독 먼저 복구 ──▶ (2) lastReceivedId 이후 보충 조회 ──▶ (3) ID 중복 제거
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-lifecycle-dark.png"><img src="docs/assets/architecture/domain-lifecycle-light.png" alt="Realtime Chat 저장 후 전달 생명주기와 5초 단절 재연결 복구" width="960"/></picture>
 
 ## 주요 설계 결정과 트레이드오프 (2026-12-01 서버 2대 3회 반복 측정)
 
