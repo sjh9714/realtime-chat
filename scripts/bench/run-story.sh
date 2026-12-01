@@ -1,9 +1,9 @@
 #!/bin/bash
 #
 # 이야기 하나를 측정한다. 스택을 새로 띄우고 워밍업 1회(run-0) 뒤 본측정을 RUNS 회 돌려
-# 원본을 근거 폴더에 남긴다. 수정 전 커밋을 주면 그 코드를 먼저 같은 조건에서 잰다.
+# 원본을 근거 폴더에 남긴다. 수정 전 커밋을 주면 그 코드를 먼저 같은 조건에서 잰다. 여러 개를 줄 수 있다.
 #
-#   scripts/bench/run-story.sh <근거 폴더> <이야기> [수정 전 커밋]
+#   scripts/bench/run-story.sh <근거 폴더> <이야기> [수정 전 커밋...]
 #
 # 이야기
 #   fanout             서버 2대에 나뉜 50명에게 메시지 100건이 빠짐없이 도착하는지
@@ -15,7 +15,8 @@
 #   scripts/bench/run-story.sh docs/evidence/2026-12-01-persist-order persist-order ec3429c
 set -euo pipefail
 
-OUT="$1"; STORY="$2"; BEFORE_COMMIT="${3:-}"
+OUT="$1"; STORY="$2"; shift 2
+BEFORE_COMMITS=("$@")
 RUNS="${RUNS:-3}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -33,16 +34,17 @@ if [ -e "$OUT/environment.json" ]; then
 fi
 mkdir -p "$OUT"
 
-BEFORE_SRC=""
+WORK="$(mktemp -d)"
 cleanup() { "${COMPOSE[@]}" down --remove-orphans >/dev/null 2>&1 || true; }
-trap 'cleanup; [ -n "$BEFORE_SRC" ] && rm -rf "$BEFORE_SRC"' EXIT
+trap 'cleanup; rm -rf "$WORK"' EXIT
 
-VARIANTS=(after)
-if [ -n "$BEFORE_COMMIT" ]; then
-    BEFORE_SRC="$(mktemp -d)"
-    git archive "$BEFORE_COMMIT" | tar -x -C "$BEFORE_SRC"
-    VARIANTS=("before-$BEFORE_COMMIT" after)
-fi
+VARIANTS=()
+for commit in ${BEFORE_COMMITS[@]+"${BEFORE_COMMITS[@]}"}; do
+    mkdir -p "$WORK/$commit"
+    git archive "$commit" | tar -x -C "$WORK/$commit"
+    VARIANTS+=("before-$commit")
+done
+VARIANTS+=(after)
 
 run_once() {
     local dir="$1" run="$2"
@@ -70,7 +72,7 @@ run_once() {
 }
 
 for variant in "${VARIANTS[@]}"; do
-    if [ "$variant" = after ]; then export APP_BUILD_CONTEXT=.; else export APP_BUILD_CONTEXT="$BEFORE_SRC"; fi
+    if [ "$variant" = after ]; then export APP_BUILD_CONTEXT=.; else export APP_BUILD_CONTEXT="$WORK/${variant#before-}"; fi
     echo "=== [$variant]"
     cleanup
     "${COMPOSE[@]}" up -d --build --wait gateway >/dev/null
@@ -86,7 +88,7 @@ for variant in "${VARIANTS[@]}"; do
         run_once "$OUT/$variant" "$run" || { echo "[ERROR] run-$run 실패"; tail -8 "$OUT/$variant/run-$run.log"; exit 1; }
     done
     if [ "$variant" = after ]; then
-        python3 -I scripts/bench/record-environment.py "$OUT/environment.json" "$STORY" "$RUNS" "$BEFORE_COMMIT"
+        python3 -I scripts/bench/record-environment.py "$OUT/environment.json" "$STORY" "$RUNS" "${BEFORE_COMMITS[*]:-}"
     fi
 done
 

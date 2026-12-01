@@ -114,13 +114,21 @@ public class ChatRoomService {
     }
 
     List<Long> roomIds = rooms.stream().map(ChatRoomListResponse::getId).toList();
+    // 상대 이름은 1:1 방의 표시 이름에만 쓴다. 그룹 방까지 조회하면 방마다 멤버 전원의 이름을 읽게 된다.
+    List<Long> directRoomIds =
+        rooms.stream()
+            .filter(room -> room.getType() == RoomType.DIRECT)
+            .map(ChatRoomListResponse::getId)
+            .toList();
     Map<Long, String> directPeerNicknames = new HashMap<>();
-    chatRoomMemberRepository
-        .findOtherMemberNicknames(roomIds, userId)
-        .forEach(
-            row ->
-                directPeerNicknames.putIfAbsent(
-                    ((Number) row[0]).longValue(), String.valueOf(row[1])));
+    if (!directRoomIds.isEmpty()) {
+      chatRoomMemberRepository
+          .findOtherMemberNicknames(directRoomIds, userId)
+          .forEach(
+              row ->
+                  directPeerNicknames.putIfAbsent(
+                      ((Number) row[0]).longValue(), String.valueOf(row[1])));
+    }
 
     Map<Long, Message> latestMessages = new HashMap<>();
     messageRepository

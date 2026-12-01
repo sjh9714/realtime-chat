@@ -54,8 +54,9 @@ class ChatRoomListQueryCountIntegrationTest extends BaseIntegrationTest {
     long forFifty = statementsForRoomList(50);
 
     assertThat(forFifty).isEqualTo(forTen);
-    // 방 목록, 상대 닉네임, 방별 마지막 메시지를 각각 한 번에 읽는다.
-    assertThat(forTen).isLessThanOrEqualTo(3);
+    // 그룹 방만 있으면 방 목록과 방별 마지막 메시지를 각각 한 번에 읽는다.
+    // 상대 이름 조회는 1:1 방이 있을 때만 한 번 더 나간다.
+    assertThat(forTen).isEqualTo(2);
   }
 
   private long statementsForRoomList(int roomCount) {

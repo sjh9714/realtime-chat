@@ -1,5 +1,6 @@
 """측정 환경을 기록한다. 스택이 떠 있는 동안 run-story.sh 가 한 번 부른다."""
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -25,7 +26,8 @@ env = {
     "revision": sh("git", "rev-parse", "HEAD"),
     "uncommittedTrackedChanges": sh("git", "status", "--porcelain", "--untracked-files=no"),
     "story": story,
-    "beforeCommit": before_commit or None,
+    "beforeCommits": before_commit.split(),
+    "membersPerRoom": os.environ.get("BENCH_MEMBERS_PER_ROOM"),
     "repetitions": runs,
     "warmup": "같은 측정 1회(run-0), 요약에서 제외",
     "machine": {
