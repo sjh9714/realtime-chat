@@ -6,8 +6,8 @@
 
 | 항목 | 내용 |
 |---|---|
-| 유형 · 기간 | 개인 프로젝트 · 설계 · 구현 · 다중 노드 장애 재현 및 측정 전체 (2026.02 ~ 2026.12) |
-| 핵심 기술 | Java 21 · Spring Boot 3.4 · WebSocket(STOMP) · Apache Kafka · Redis 7 Pub/Sub · PostgreSQL 16 · React 19 · Zustand |
+| 구분 | 개인 프로젝트 · 설계 · 구현 · 다중 노드 장애 재현 및 측정 전체 (2026.02 ~ 2026.12) |
+| 기술 | Java 21 · Spring Boot 3.4 · WebSocket(STOMP) · Apache Kafka · Redis 7 Pub/Sub · PostgreSQL 16 · React 19 · Zustand |
 
 ## 서비스 소개와 주요 화면
 
@@ -15,18 +15,25 @@
 
 <table>
   <tr>
-    <td align="center" width="39%" valign="top"><img src="docs/assets/screens/conversation.png" alt="Realtime Chat 1:1 대화와 서버 저장 완료 상태 표시 화면" width="100%" /><br/><sub><b>1. 1:1 실시간 대화</b><br/>DB 커밋 뒤 <code>서버 저장 완료</code> 표시</sub></td>
-    <td align="center" width="39%" valign="top"><img src="docs/assets/screens/demo-desktop.png" alt="Realtime Chat 그룹 생성과 팀 대화 화면" width="100%" /><br/><sub><b>2. 그룹 채팅 · 방 생성</b><br/>다중 서버(app-1 · app-2) 실시간 전파</sub></td>
-    <td align="center" width="22%" valign="top"><img src="docs/assets/screens/group-management-mobile.png" alt="방장이 7일 초대 링크와 구성원을 관리하는 모바일 화면" width="145" /><br/><sub><b>3. 구성원 · 초대 관리</b><br/>7일 링크 · 방장 권한 이전</sub></td>
+    <td align="center" width="50%" valign="top"><img src="docs/assets/screens/conversation.png" alt="Realtime Chat 1:1 대화와 서버 저장 완료 상태 표시 화면" width="100%" /><br/><sub><b>1. 1:1 실시간 대화</b><br/>DB 커밋 뒤 <code>서버 저장 완료</code> 상태 표시</sub></td>
+    <td align="center" width="50%" valign="top"><img src="docs/assets/screens/demo-desktop.png" alt="Realtime Chat 그룹 생성과 팀 대화 화면" width="100%" /><br/><sub><b>2. 그룹 채팅 · 방 생성</b><br/>다중 서버(app-1 · app-2) 실시간 전파</sub></td>
   </tr>
 </table>
 
-| 기능 | 사용자 흐름 | 연결 컨트롤러 · 핵심 서비스 |
-|---|---|---|
-| **1:1 · 그룹 · 초대** | 그룹 생성, 7일 유효 초대 링크 발급 · 폐기, 방장 이전 · 퇴장 | `ChatRoomController` · `GroupController` · `GroupService` |
-| **실시간 메시지** | STOMP 송수신, 접수/저장 완료 상태 분리, BOT 안내봇 타임라인 | `ChatMessageController` · `ChatMessageProducer` |
-| **단절 복구 · 기록** | 커서 기반 이전 기록 조회 및 마지막 수신 ID 이후 보충 동기화 | `MessageController` · `MessageService` |
-| **목록 · 읽음 · 캐시** | 최근 메시지 · 시각 순 정렬, 읽음 처리, 영향 사용자만 선택 무효화 | `ChatRoomService` · `ReadReceiptConsumer` |
+<table>
+  <tr>
+    <td align="center" width="30%" valign="middle"><img src="docs/assets/screens/group-management-mobile.png" alt="방장이 7일 초대 링크와 구성원을 관리하는 모바일 화면" width="210" /><br/><sub><b>3. 모바일 구성원 · 초대 관리</b><br/>7일 초대 링크 · 방장 권한 이전</sub></td>
+    <td valign="middle" width="70%">
+      <b>핵심 기능과 연결 컨트롤러 · 서비스</b><br/><br/>
+      <ul>
+        <li><b>1:1 · 그룹 · 초대</b>: 그룹 생성, 7일 유효 초대 링크 발급 · 폐기, 방장 이전 · 퇴장 (<code>ChatRoomController</code> · <code>GroupService</code>)</li>
+        <li><b>실시간 메시지</b>: STOMP 송수신, 접수(<code>ACCEPTED</code>) / 저장 완료(<code>PERSISTED</code>) 분리, BOT 안내봇 (<code>ChatMessageController</code> · <code>ChatMessageProducer</code>)</li>
+        <li><b>단절 복구 · 기록</b>: 커서 기반 이전 기록 조회 및 마지막 수신 ID 이후 보충 동기화 (<code>MessageController</code> · <code>MessageService</code>)</li>
+        <li><b>목록 · 읽음 · 캐시</b>: 최근 메시지 순 정렬, 읽음 처리, 영향 사용자만 선택 무효화 (<code>ChatRoomService</code> · <code>ReadReceiptConsumer</code>)</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ## 시스템 구조
 
@@ -48,7 +55,7 @@
 ### 2. 다중 서버 Fan-out & 재연결 보충 (`4,900/4,900건` · 누락 `398~400 → 0건`)
 
 - **왜 서버별 미수신 큐 대신 클라이언트 커서 보충을 택했나**: 서버가 사용자별 미수신 버퍼를 들고 있으면 노드 장애 · 확장 시 상태 관리가 복잡해집니다. 클라이언트가 마지막 수신 ID만 기억하고 재연결 시 `구독 복구 → 이후 구간 조회 → ID 중복 제거`를 수행하면 서버를 무상태에 가깝게 유지할 수 있습니다.
-- **결과**: 서버 2대 · 50명 기준 **4,900건 3회 연속 누락 · 중복 · 순서 어긋남 0건**(중앙값 27~31ms · p95 41~51ms), 5초 단절 10명이 놓친 **398~400건도 3회 연속 누락 0건**(겹친 10건 ID로 제거).
+- **결과**: 서버 2대 · 50명 기준 **4,900건 3회 연속 누락 · 중복 · 순서 어긋남 0건**(중앙값 27\~31ms · p95 41\~51ms), 5초 단절 10명이 놓친 **398\~400건도 3회 연속 누락 0건**(겹친 10건 ID로 제거).
 
 ### 3. 채팅방 목록 조회: 곱셈 읽기 제거 (`10,000행 → 100행`, `48.3ms → 13.5ms`)
 
