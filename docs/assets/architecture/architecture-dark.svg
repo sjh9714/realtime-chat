@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 384" width="920" height="384" role="img">
   <title>Realtime Chat 다중 서버 시스템 아키텍처</title>
-  <desc>서버 2대가 Kafka 방 ID 파티션과 단일 저장 컨슈머를 거쳐 DB 커밋 완료 뒤 Redis Pub/Sub으로 모든 노드에 메시지를 브로드캐스트하는 구조</desc>
+  <desc>서버 2대가 Kafka 방 ID 파티션과 단일 저장 컨슈머를 거쳐 DB 커밋 완료(PERSISTED) 뒤 Redis Pub/Sub으로 모든 노드의 구독자 화면 수신까지 브로드캐스트하는 구조</desc>
   <defs>
     <pattern id="dots-realtime-chat-dark" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1.1" fill="#21262d" />
