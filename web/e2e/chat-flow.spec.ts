@@ -72,7 +72,7 @@ async function authenticatedPage(
 }
 
 async function createDirectRoomThroughUi(page: Page, peerNickname: string): Promise<number> {
-  await page.getByRole('searchbox', { name: '새 대화' }).fill(peerNickname);
+  await page.getByRole('searchbox', { name: '일대일 대화' }).fill(peerNickname);
   const peer = page.getByRole('button', { name: peerNickname, exact: true });
   await expect(peer).toBeVisible();
 
@@ -395,7 +395,9 @@ test('둘러보기로 연 두 창은 서로 다른 사람이고 메시지가 실
   await expect(sender.page.locator('.message-row').last()).toContainText('서버 저장 완료');
 });
 
-test('그룹 대화에는 초대 링크가 있고 1:1에는 없다', async ({ page }) => {
+// 2026년 10월에 초대 링크가 그룹 관리 화면(서비스 구성)으로 옮겨져, 이 구성의 대화 머리글에는 복사 버튼이 없다.
+// 서비스 구성의 초대 흐름은 group-service.spec.ts 가 확인한다.
+test.skip('그룹 대화에는 초대 링크가 있고 1:1에는 없다', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '가입하지 않고 둘러보기' }).click();
   await expect(page.locator('.utility-bar strong')).not.toBeEmpty();
