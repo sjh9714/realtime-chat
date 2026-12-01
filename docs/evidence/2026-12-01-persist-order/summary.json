@@ -1,0 +1,122 @@
+{
+  "evidence": "2026-12-01-persist-order",
+  "story": "persist-order",
+  "variants": {
+    "after": {
+      "runs": [
+        {
+          "run": 1,
+          "members": 10,
+          "receivers": 9,
+          "sentStorable": 50,
+          "sentRejectedByDatabase": 50,
+          "storedStorable": 50,
+          "storedRejected": 0,
+          "rejectedMessagesShownToOthers": 0,
+          "rejectedDeliveries": 0,
+          "storableMessagesShownToEveryone": 50,
+          "storableDeliveries": 450,
+          "expectedStorableDeliveries": 450,
+          "senderStatusFrames": {
+            "ack": 100,
+            "persisted": 50
+          }
+        },
+        {
+          "run": 2,
+          "members": 10,
+          "receivers": 9,
+          "sentStorable": 50,
+          "sentRejectedByDatabase": 50,
+          "storedStorable": 50,
+          "storedRejected": 0,
+          "rejectedMessagesShownToOthers": 0,
+          "rejectedDeliveries": 0,
+          "storableMessagesShownToEveryone": 50,
+          "storableDeliveries": 450,
+          "expectedStorableDeliveries": 450,
+          "senderStatusFrames": {
+            "ack": 100,
+            "persisted": 50
+          }
+        },
+        {
+          "run": 3,
+          "members": 10,
+          "receivers": 9,
+          "sentStorable": 50,
+          "sentRejectedByDatabase": 50,
+          "storedStorable": 50,
+          "storedRejected": 0,
+          "rejectedMessagesShownToOthers": 0,
+          "rejectedDeliveries": 0,
+          "storableMessagesShownToEveryone": 50,
+          "storableDeliveries": 450,
+          "expectedStorableDeliveries": 450,
+          "senderStatusFrames": {
+            "ack": 100,
+            "persisted": 50
+          }
+        }
+      ]
+    },
+    "before-ec3429c": {
+      "runs": [
+        {
+          "run": 1,
+          "members": 10,
+          "receivers": 9,
+          "sentStorable": 50,
+          "sentRejectedByDatabase": 50,
+          "storedStorable": 50,
+          "storedRejected": 0,
+          "rejectedMessagesShownToOthers": 50,
+          "rejectedDeliveries": 450,
+          "storableMessagesShownToEveryone": 50,
+          "storableDeliveries": 450,
+          "expectedStorableDeliveries": 450,
+          "senderStatusFrames": {
+            "ack": 100,
+            "persisted": 50
+          }
+        },
+        {
+          "run": 2,
+          "members": 10,
+          "receivers": 9,
+          "sentStorable": 50,
+          "sentRejectedByDatabase": 50,
+          "storedStorable": 50,
+          "storedRejected": 0,
+          "rejectedMessagesShownToOthers": 50,
+          "rejectedDeliveries": 450,
+          "storableMessagesShownToEveryone": 50,
+          "storableDeliveries": 450,
+          "expectedStorableDeliveries": 450,
+          "senderStatusFrames": {
+            "ack": 100,
+            "persisted": 50
+          }
+        },
+        {
+          "run": 3,
+          "members": 10,
+          "receivers": 9,
+          "sentStorable": 50,
+          "sentRejectedByDatabase": 50,
+          "storedStorable": 50,
+          "storedRejected": 0,
+          "rejectedMessagesShownToOthers": 50,
+          "rejectedDeliveries": 450,
+          "storableMessagesShownToEveryone": 50,
+          "storableDeliveries": 450,
+          "expectedStorableDeliveries": 450,
+          "senderStatusFrames": {
+            "ack": 100,
+            "persisted": 50
+          }
+        }
+      ]
+    }
+  }
+}

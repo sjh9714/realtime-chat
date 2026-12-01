@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-01T01:42:36+00:00",
+  "revision": "c701e8dcba07c9a6d8be2e9e5b3cf9107459a7db",
+  "uncommittedTrackedChanges": "",
+  "story": "reconnect-gap",
+  "beforeCommit": null,
+  "repetitions": 3,
+  "warmup": "같은 측정 1회(run-0), 요약에서 제외",
+  "machine": {
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memoryBytes": 17179869184,
+    "os": "Darwin 25.6.0 arm64"
+  },
+  "dockerVm": "29.4.3; CPUs=10; Memory=8321712128",
+  "containers": {
+    "app-1": {
+      "cpus": 2.0,
+      "memoryBytes": 2147483648,
+      "image": "chat-bench-app-1",
+      "imageId": "sha256:6848cbd63341b3a1dae86281c14b5b4a0e0dddd01e7302f488410a914ac6a90c"
+    },
+    "app-2": {
+      "cpus": 2.0,
+      "memoryBytes": 2147483648,
+      "image": "chat-bench-app-2",
+      "imageId": "sha256:649aaddbfe7946c2599219608353837740b9d74834b4cd69e8c4f216379f0aea"
+    },
+    "postgres": {
+      "cpus": 2.0,
+      "memoryBytes": 2147483648,
+      "image": "postgres:16-alpine",
+      "imageId": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"
+    },
+    "redis": {
+      "cpus": 1.0,
+      "memoryBytes": 536870912,
+      "image": "redis:7-alpine",
+      "imageId": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+    },
+    "kafka": {
+      "cpus": 2.0,
+      "memoryBytes": 2147483648,
+      "image": "apache/kafka:3.9.0",
+      "imageId": "sha256:fbc7d7c428e3755cf36518d4976596002477e4c052d1f80b5b9eafd06d0fff2f"
+    },
+    "gateway": {
+      "cpus": 1.0,
+      "memoryBytes": 268435456,
+      "image": "nginx:1.27-alpine",
+      "imageId": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    }
+  },
+  "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+  "postgres": "PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "postgresSettings": {
+    "fsync": "on",
+    "max_connections": "100",
+    "shared_buffers": "16384",
+    "synchronous_commit": "on"
+  },
+  "redis": "Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=6d565d4e3893fa59",
+  "node": "v22.23.1",
+  "appSettings": {
+    "instances": 2,
+    "profile": "e2e",
+    "logLevel": "INFO",
+    "rateLimit": "사용자당 초당 10건 (기본값)"
+  },
+  "storage": "PostgreSQL 데이터는 컨테이너 쓰기 계층(/pgdata), Kafka 로그와 Redis /data 는 tmpfs. 이름 붙은 볼륨 없음",
+  "loadGenerator": "Node 스크립트를 같은 맥의 호스트에서 실행 (컨테이너 제한 밖)"
+}

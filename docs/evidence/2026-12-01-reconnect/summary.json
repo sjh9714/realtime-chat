@@ -1,0 +1,46 @@
+{
+  "evidence": "2026-12-01-reconnect",
+  "story": "reconnect-gap",
+  "variants": {
+    "after": {
+      "runs": [
+        {
+          "run": 1,
+          "receivers": 10,
+          "sent": 120,
+          "stored": 120,
+          "offlineMs": 5000,
+          "expectedDeliveries": 1200,
+          "missedWithLiveOnly": 400,
+          "missedAfterBackfill": 0,
+          "filledByBackfill": 400,
+          "receivedTwiceAndDeduplicated": 10
+        },
+        {
+          "run": 2,
+          "receivers": 10,
+          "sent": 120,
+          "stored": 120,
+          "offlineMs": 5000,
+          "expectedDeliveries": 1200,
+          "missedWithLiveOnly": 398,
+          "missedAfterBackfill": 0,
+          "filledByBackfill": 398,
+          "receivedTwiceAndDeduplicated": 10
+        },
+        {
+          "run": 3,
+          "receivers": 10,
+          "sent": 120,
+          "stored": 120,
+          "offlineMs": 5000,
+          "expectedDeliveries": 1200,
+          "missedWithLiveOnly": 399,
+          "missedAfterBackfill": 0,
+          "filledByBackfill": 399,
+          "receivedTwiceAndDeduplicated": 10
+        }
+      ]
+    }
+  }
+}

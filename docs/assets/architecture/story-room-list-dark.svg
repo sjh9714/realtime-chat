@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360" role="img"><title>채팅방 목록 조회에서 방마다 멤버 전원을 읽던 구조와 필요한 값만 읽는 구조</title><desc>왼쪽은 조회 한 번으로 방과 그 방의 멤버 전원을 함께 읽던 구조다. 읽는 양이 방 수에 인원 수를 곱한 만큼 늘어난다. 오른쪽은 목록에 필요한 값, 일대일 방의 상대 이름, 방별 마지막 메시지를 따로 읽는 구조다. 조회는 세 번이지만 읽는 양은 방 수에만 비례한다.</desc>
+<style>
+  .box { fill: #161b22; stroke: #8b949e; stroke-width: 1.5; }
+  .hot { fill: #3d1214; stroke: #ff7b72; stroke-width: 2; }
+  .good { fill: #12261e; stroke: #3fb950; stroke-width: 2; }
+  .panel { fill: none; stroke: #3d444d; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .line { stroke: #8b949e; stroke-width: 1.6; fill: none; }
+  .bad { stroke: #ff7b72; stroke-width: 1.8; fill: none; }
+  .ok { stroke: #3fb950; stroke-width: 1.8; fill: none; }
+  .life { stroke: #6e7681; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #e6edf3; }
+  .t { font-size: 15px; font-weight: 600; }
+  .s { font-size: 12.5px; fill: #9198a1; }
+  .h { font-size: 14px; font-weight: 700; }
+  .n { font-size: 12.5px; }
+  .red { fill: #ff7b72; } .green { fill: #3fb950; }
+  .ah { fill: #8b949e; } .ahbad { fill: #ff7b72; } .ahok { fill: #3fb950; }
+</style>
+
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="panel" x="20" y="20" width="410" height="320" rx="10"/><text class="h red" x="36" y="46">수정 전. 방마다 멤버 전원을 읽는다</text><rect class="box" x="40" y="60" width="370" height="56" rx="8"/><text class="t" x="225.0" y="83.5" text-anchor="middle">조회는 한 번</text><text class="s" x="225.0" y="102.5" text-anchor="middle">방과 멤버를 한꺼번에</text><rect class="hot" x="40" y="150" width="370" height="110" rx="8"/><text class="t" x="225.0" y="191.0" text-anchor="middle">읽는 양 = 방 수 × 인원 수</text><text class="s" x="225.0" y="210.0" text-anchor="middle">방 50개에 200명씩이면 멤버 1만 명분</text><text class="s" x="225.0" y="229.0" text-anchor="middle">목록에는 쓰지 않는 값까지 객체로 만든다</text><text class="s" x="40" y="305" text-anchor="start">조회 횟수는 적지만 방이 크고 많을수록 느려진다</text><rect class="panel" x="450" y="20" width="410" height="320" rx="10"/><text class="h green" x="466" y="46">수정 후. 목록에 필요한 값만 읽는다</text><rect class="box" x="470" y="60" width="370" height="56" rx="8"/><text class="t" x="655.0" y="83.5" text-anchor="middle">방 목록에 필요한 값</text><text class="s" x="655.0" y="102.5" text-anchor="middle">방 이름, 인원 수, 안 읽은 수</text><rect class="good" x="470" y="136" width="370" height="56" rx="8"/><text class="t" x="655.0" y="159.5" text-anchor="middle">1:1 방의 상대 이름</text><text class="s" x="655.0" y="178.5" text-anchor="middle">1:1 방이 있을 때만</text><rect class="good" x="470" y="212" width="370" height="56" rx="8"/><text class="t" x="655.0" y="235.5" text-anchor="middle">방별 마지막 메시지</text><text class="s" x="655.0" y="254.5" text-anchor="middle">방 번호 목록으로 한 번에</text><text class="s" x="470" y="305" text-anchor="start">조회는 최대 세 번, 읽는 양은 방 수에만 비례한다</text></svg>

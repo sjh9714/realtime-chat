@@ -24,6 +24,10 @@ class DocumentationGuardTest {
         .contains("docs/VERIFICATION.md")
         .contains("docs/SERVICE_GUIDE.md")
         .contains("서버 저장 완료")
+        .contains("docs/evidence/2026-12-01-fanout/summary.json")
+        .contains("docs/evidence/2026-12-01-persist-order/summary.json")
+        .contains("docs/evidence/2026-12-01-reconnect/summary.json")
+        .contains("docs/evidence/2026-12-01-room-list/summary.json")
         .doesNotContain("docs/assets/architecture/overall-architecture.svg");
 
     assertThat(Files.readString(Path.of("docs/SERVICE_GUIDE.md")))
@@ -35,7 +39,7 @@ class DocumentationGuardTest {
         .contains("<title", "<desc", "PERSISTED", "화면 수신");
 
     assertThat(Files.readString(Path.of("docs/ARCHITECTURE.md")))
-        .contains("현재 성능 주장: 없음")
+        .contains("docs/evidence/2026-12-01-")
         .contains("historical unpinned archive");
     assertThat(Files.readString(Path.of("docs/TESTING.md")))
         .contains("docker-compose.demo.yml -f docker-compose.e2e.yml");

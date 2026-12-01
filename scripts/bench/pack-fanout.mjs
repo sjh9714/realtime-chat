@@ -13,7 +13,10 @@ const scrub = (value) => {
   if (Array.isArray(value)) return value.map(scrub);
   if (value && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value).map(([key, inner]) => [key, /token|authorization|password/i.test(key) ? "<지움>" : scrub(inner)]),
+      Object.entries(value).map(([key, inner]) => [
+        key,
+        /token|authorization|password/i.test(key) ? "<지움>" : key === "cwd" ? "<저장소 루트>" : scrub(inner),
+      ]),
     );
   }
   return typeof value === "string" && /^eyJ[\w-]+\.[\w-]+\./.test(value) ? "<지움>" : value;

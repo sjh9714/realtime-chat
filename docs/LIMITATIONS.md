@@ -9,9 +9,9 @@ artifact가 보존된 뒤에만 추가합니다.
 
 | 항목 | 현재 상태 | 다음 보강 |
 | --- | --- | --- |
-| send-to-receive latency | 이전 local 결과는 historical unpinned archive이며 현재 코드 evidence가 아님 | 현재 commit에서 receiver clock, clientMessageId join, 환경·명령·raw artifact를 고정해 재측정 |
-| delivery completeness | 이전 receiver matrix는 historical unpinned archive이며 현재 코드의 public delivery 결과가 아님 | 현재 commit과 production에 가까운 환경에서 장시간 반복 측정 |
-| room-global ordering | 구현 계약은 동일 room partition 범위이며 이전 local diagnostic은 현재 코드 evidence가 아님 | Kafka offset 기반 room sequence를 현재 commit에서 반복 검증 |
+| send-to-receive latency | 2026-12-01 로컬 2대 구성에서 3회 측정(`docs/evidence/2026-12-01-fanout/`). 보내는 쪽과 받는 쪽이 같은 장비라 네트워크 지연이 빠진 값 | 장비를 나눈 환경에서 재측정 |
+| delivery completeness | 2026-12-01 로컬 2대 구성에서 50명 · 100건 조건으로 3회 측정(`docs/evidence/2026-12-01-fanout/`) | production에 가까운 환경에서 장시간 반복 측정 |
+| room-global ordering | 구현 계약은 동일 room partition 범위. 2026-12-01 측정에서 방 하나 기준 순서 어긋남 0건 | 여러 방과 리밸런싱 상황에서 반복 검증 |
 | mixed traffic p95 | 현재 room-list와 persistence pipeline 기준 공개 수치 없음 | 읽기/쓰기/receipt/cache hit ratio를 분리해 현재 commit에서 기록 |
 | Redis rate-limit smoothing | fixed-window 구현 | sliding window/token bucket과 burst 비교 |
 | production 운영성 | runbook 초안과 테스트 중심. Claim boundary: production/SLO 운영성을 주장하지 않음 | replay audit, dashboard, alert, SLO 검증은 별도 측정 예정 |

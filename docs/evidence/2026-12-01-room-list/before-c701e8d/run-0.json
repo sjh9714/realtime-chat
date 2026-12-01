@@ -1,0 +1,300 @@
+{
+  "viewersPerCase": 10,
+  "membersPerRoom": 200,
+  "cases": [
+    {
+      "rooms": 10,
+      "firstCall": {
+        "statementsMedian": 3,
+        "statementsRange": [
+          3,
+          3
+        ],
+        "rowsReadMedian": 2010,
+        "msMedian": 17.78
+      },
+      "secondCall": {
+        "statementsMedian": 0,
+        "statementsRange": [
+          0,
+          0
+        ],
+        "rowsReadMedian": 0,
+        "msMedian": 8.73
+      },
+      "samples": {
+        "first": [
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 68.57
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 39.27
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 16.89
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 18.27
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 16.82
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 17.41
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 17.12
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 17.54
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 17.78
+          },
+          {
+            "rooms": 10,
+            "statements": 3,
+            "rowsRead": 2010,
+            "ms": 18.19
+          }
+        ],
+        "second": [
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 48.39
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 16.5
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 8.73
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 7.33
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 7.48
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 8.79
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 8.64
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 8.65
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 10.03
+          },
+          {
+            "rooms": 10,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 6.96
+          }
+        ]
+      }
+    },
+    {
+      "rooms": 50,
+      "firstCall": {
+        "statementsMedian": 3,
+        "statementsRange": [
+          3,
+          3
+        ],
+        "rowsReadMedian": 10050,
+        "msMedian": 29.19
+      },
+      "secondCall": {
+        "statementsMedian": 0,
+        "statementsRange": [
+          0,
+          0
+        ],
+        "rowsReadMedian": 0,
+        "msMedian": 9.05
+      },
+      "samples": {
+        "first": [
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 34.01
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 33.37
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 29.19
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 30.86
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 31.04
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 27.15
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 26.69
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 28.08
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 26.51
+          },
+          {
+            "rooms": 50,
+            "statements": 3,
+            "rowsRead": 10050,
+            "ms": 27.1
+          }
+        ],
+        "second": [
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 13.56
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 13.17
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 15.11
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 10.95
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 8.14
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 8.72
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 9.05
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 7.08
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 8.34
+          },
+          {
+            "rooms": 50,
+            "statements": 0,
+            "rowsRead": 0,
+            "ms": 7.88
+          }
+        ]
+      }
+    }
+  ]
+}

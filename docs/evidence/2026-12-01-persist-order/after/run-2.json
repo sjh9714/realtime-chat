@@ -1,0 +1,17 @@
+{
+  "members": 10,
+  "receivers": 9,
+  "sentStorable": 50,
+  "sentRejectedByDatabase": 50,
+  "storedStorable": 50,
+  "storedRejected": 0,
+  "rejectedMessagesShownToOthers": 0,
+  "rejectedDeliveries": 0,
+  "storableMessagesShownToEveryone": 50,
+  "storableDeliveries": 450,
+  "expectedStorableDeliveries": 450,
+  "senderStatusFrames": {
+    "ack": 100,
+    "persisted": 50
+  }
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" role="img"><title>서버 두 대에 나뉘어 접속한 사용자에게 같은 메시지가 전달되는 흐름</title><desc>보낸 사람의 메시지는 접속한 서버에서 Kafka 로 들어가고, 방 번호를 키로 써서 같은 방의 메시지가 순서대로 처리된다. 저장 컨슈머가 PostgreSQL 에 저장한 뒤 Redis Pub/Sub 으로 알리면 서버 두 대가 모두 받아 자기에게 접속한 사용자에게 보낸다.</desc>
+<style>
+  .box { fill: #161b22; stroke: #8b949e; stroke-width: 1.5; }
+  .hot { fill: #3d1214; stroke: #ff7b72; stroke-width: 2; }
+  .good { fill: #12261e; stroke: #3fb950; stroke-width: 2; }
+  .panel { fill: none; stroke: #3d444d; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .line { stroke: #8b949e; stroke-width: 1.6; fill: none; }
+  .bad { stroke: #ff7b72; stroke-width: 1.8; fill: none; }
+  .ok { stroke: #3fb950; stroke-width: 1.8; fill: none; }
+  .life { stroke: #6e7681; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #e6edf3; }
+  .t { font-size: 15px; font-weight: 600; }
+  .s { font-size: 12.5px; fill: #9198a1; }
+  .h { font-size: 14px; font-weight: 700; }
+  .n { font-size: 12.5px; }
+  .red { fill: #ff7b72; } .green { fill: #3fb950; }
+  .ah { fill: #8b949e; } .ahbad { fill: #ff7b72; } .ahok { fill: #3fb950; }
+</style>
+
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="box" x="20" y="125" width="120" height="80" rx="8"/><text class="t" x="80.0" y="160.5" text-anchor="middle">보낸 사람</text><text class="s" x="80.0" y="179.5" text-anchor="middle">서버 1 에 접속</text><rect class="box" x="185" y="125" width="130" height="80" rx="8"/><text class="t" x="250.0" y="151.0" text-anchor="middle">Kafka</text><text class="s" x="250.0" y="170.0" text-anchor="middle">방 번호가 키</text><text class="s" x="250.0" y="189.0" text-anchor="middle">방 안에서는 순서 유지</text><rect class="box" x="360" y="125" width="140" height="80" rx="8"/><text class="t" x="430.0" y="160.5" text-anchor="middle">저장</text><text class="s" x="430.0" y="179.5" text-anchor="middle">PostgreSQL</text><rect class="box" x="545" y="125" width="130" height="80" rx="8"/><text class="t" x="610.0" y="160.5" text-anchor="middle">Redis</text><text class="s" x="610.0" y="179.5" text-anchor="middle">Pub/Sub 으로 알림</text><rect class="good" x="720" y="40" width="140" height="76" rx="8"/><text class="t" x="790.0" y="73.5" text-anchor="middle">서버 1</text><text class="s" x="790.0" y="92.5" text-anchor="middle">접속한 25명에게</text><rect class="good" x="720" y="214" width="140" height="76" rx="8"/><text class="t" x="790.0" y="247.5" text-anchor="middle">서버 2</text><text class="s" x="790.0" y="266.5" text-anchor="middle">접속한 25명에게</text><path class="line" d="M140 165L183 165" marker-end="url(#a)"/><path class="line" d="M315 165L358 165" marker-end="url(#a)"/><path class="line" d="M500 165L543 165" marker-end="url(#a)"/><path class="ok" d="M675 150L718 85" marker-end="url(#ao)"/><path class="ok" d="M675 180L718 245" marker-end="url(#ao)"/></svg>

@@ -165,7 +165,7 @@ jobs:
                   raise SystemExit(f"Deleted broadcast pipeline still documented: {term}")
 
           required_boundaries = [
-              "현재 성능 주장: 없음",
+              "docs/evidence/2026-12-01-",
               "historical unpinned archive",
               "현재 room-list와 persistence pipeline",
           ]
@@ -186,6 +186,22 @@ jobs:
           node --check scripts/delivery-matrix-smoke-test.mjs
           node --check scripts/validate-delivery-evidence.mjs
           node --check scripts/delivery-evidence-validator-smoke-test.mjs
+          for script in scripts/bench/*.mjs; do node --check "$script"; done
+          bash -n scripts/bench/run-story.sh
+          python3 -m py_compile scripts/bench/record-environment.py
+          CHAT_DB_PASSWORD=check JWT_SECRET=check docker compose -f compose.bench.yml config >/dev/null
+          node scripts/bench/validate-fanout.mjs docs/evidence/2026-12-01-fanout/after/run-1 docs/evidence/2026-12-01-fanout/after/run-2 docs/evidence/2026-12-01-fanout/after/run-3
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for story in ("fanout", "persist-order", "reconnect", "room-list"):
+              folder = Path("docs/evidence") / f"2026-12-01-{story}"
+              json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+              environment = json.loads((folder / "environment.json").read_text(encoding="utf-8"))
+              if environment.get("uncommittedTrackedChanges"):
+                  raise SystemExit(f"{story} was measured on uncommitted code")
+          print("benchmark evidence OK")
+          PY
           node scripts/delivery-matrix-smoke-test.mjs
           node scripts/delivery-evidence-validator-smoke-test.mjs
 

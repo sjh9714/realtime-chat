@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "artifactType": "websocket-delivery-evidence",
+  "claimBoundary": {
+    "status": "시나리오 검증",
+    "scope": "Local WebSocket receiver-matrix artifact. Do not promote to public benchmark without separate documented review.",
+    "acceptableDiagnostics": [
+      "statuslessSends",
+      "failedSends",
+      "missingDeliveries",
+      "duplicateDeliveries",
+      "unexpectedDeliveries"
+    ]
+  },
+  "generatedAt": "2026-12-01T01:40:13.618Z",
+  "runId": "receiver-matrix-1796089188758-72150",
+  "outDir": "docs/evidence/2026-12-01-fanout/after/run-3",
+  "options": {
+    "baseUrl": "http://127.0.0.1:18090",
+    "wsUrls": [
+      "ws://127.0.0.1:18090/ws/app-1",
+      "ws://127.0.0.1:18090/ws/app-2"
+    ],
+    "users": 50,
+    "rooms": 1,
+    "usersPerRoom": 50,
+    "messagesPerUser": 50,
+    "senders": 2,
+    "sendersPerRoom": 2,
+    "sendIntervalMs": 125,
+    "drainMs": 5000,
+    "subscribeReceiptTimeoutMs": 5000,
+    "statusSubscribeSettleMs": 250,
+    "requireRoomReceipts": false,
+    "requireStatusReceipts": false,
+    "mixedHttpProbes": false,
+    "httpProbeUsersPerRoom": 1
+  },
+  "expected": {
+    "sessions": 50,
+    "rooms": 1,
+    "usersPerRoom": 50,
+    "sendersPerRoom": 2,
+    "messagesPerUser": 50,
+    "messagesAttempted": 100,
+    "roomIds": [
+      4
+    ],
+    "roomMemberCounts": {
+      "4": 50
+    },
+    "mixedHttpProbesIncluded": false
+  },
+  "observed": {
+    "messagesAttempted": 100,
+    "deliveriesObserved": 4900,
+    "statusesObserved": 5200,
+    "httpRequestsObserved": 0,
+    "summary": {
+      "expectedDeliveries": 4900,
+      "actualUniqueDeliveries": 4900,
+      "missingDeliveries": 0,
+      "duplicateDeliveries": 0,
+      "unexpectedDeliveries": 0,
+      "sendStatus": {
+        "totalSends": 100,
+        "statusesObserved": 5200,
+        "acceptedSends": 100,
+        "persistedSends": 100,
+        "failedSends": 0,
+        "rateLimitedSends": 0,
+        "statuslessSends": 0,
+        "stompErrorsWithoutClientMessageId": 0
+      },
+      "mixedHttp": {
+        "totalRequests": 0,
+        "okRequests": 0,
+        "failedRequests": 0,
+        "byOperation": {}
+      }
+    }
+  },
+  "environment": {
+    "nodeVersion": "v22.23.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "pid": 75363,
+    "cwd": "<저장소 루트>",
+    "timezone": "Asia/Seoul"
+  },
+  "files": {
+    "members": "members.jsonl",
+    "send": "send.jsonl",
+    "receive": "receive.jsonl",
+    "status": "status.jsonl",
+    "http": "http.jsonl",
+    "summary": "summary.json"
+  }
+}

@@ -3,15 +3,15 @@
 # Testing Evidence
 
 이 문서는 현재 Realtime Chat 코드의 정합성 주장을 어떤 테스트가 지지하는지 정리합니다.
-`PERF_RESULT.md`, `WEBSOCKET_MEASUREMENT.md`, `docs/evidence`의 과거 측정값은 commit pin이 없는
-historical archive입니다. 현재 room-list와 persistence pipeline의 성능 evidence로 사용하지 않으며,
-처리량과 지연 시간 주장은 현재 commit 재측정 뒤로 미룹니다.
+`PERF_RESULT.md`, `WEBSOCKET_MEASUREMENT.md`와 2026년 5월 ~ 8월의 `docs/evidence` 문서는 commit pin이 없는
+historical archive입니다. 현재 room-list와 persistence pipeline의 측정은 README와
+`docs/evidence/2026-12-01-*/`에 있습니다.
 
 ## 검증된 범위
 
 | 범위 | 대표 테스트 / 도구 | 검증하는 주장 |
 | --- | --- | --- |
-| 채팅방 목록 query shape | repository/query 테스트 | room 목록을 projection query로 조회하는 현재 구조 |
+| 채팅방 목록 query shape | `ChatRoomListQueryCountIntegrationTest` | 방이 10개든 50개든 같은 수의 SQL 문으로 목록을 읽는 현재 구조 |
 | STOMP inbound authorization | `WebSocketSubscribeAuthorizationIntegrationTest`, interceptor 테스트 | 비멤버 구독과 outsider의 `/topic` 직접 SEND exploit 거부 |
 | public demo boundary | `PublicDemoProfileBoundaryIntegrationTest` | `docker-compose.demo.yml` 공개 데모에서는 `/api/demo/**` diagnostics가 `404` |
 | production profile boundary | `ProdDemoProfileBoundaryIntegrationTest`, `ProdE2eProfileBoundaryIntegrationTest` | `prod+demo`(`prod,demo`)와 `prod+e2e`(`prod,e2e`) 모두 seed/controller/failure probe 미등록, `/api/demo/**` `404` |

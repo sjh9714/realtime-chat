@@ -62,6 +62,8 @@ run_once() {
                 --out-dir "$dir/run-$run" > "$dir/run-$run.log" 2>&1
             node scripts/validate-delivery-evidence.mjs --artifact-dir "$dir/run-$run" >> "$dir/run-$run.log" 2>&1
             node scripts/bench/pack-fanout.mjs "$dir/run-$run"
+            # 로그에 찍힌 이 장비의 절대 경로를 지운다.
+            sed -i.bak "s#$ROOT/##g" "$dir/run-$run.log" && rm -f "$dir/run-$run.log.bak"
             ;;
         persist-order|reconnect-gap|room-list-queries)
             node "scripts/bench/$STORY.mjs" "$dir/run-$run.json" > "$dir/run-$run.log" 2>&1

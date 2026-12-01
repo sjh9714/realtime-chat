@@ -1,0 +1,459 @@
+{
+  "evidence": "2026-12-01-room-list",
+  "story": "room-list-queries",
+  "variants": {
+    "after": {
+      "runs": [
+        {
+          "run": 1,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 2,
+                "statementsRange": [
+                  2,
+                  2
+                ],
+                "rowsReadMedian": 20,
+                "msMedian": 12.07
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 7.66
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 2,
+                "statementsRange": [
+                  2,
+                  2
+                ],
+                "rowsReadMedian": 100,
+                "msMedian": 13.83
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 8.08
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 2,
+                "statementsRange": [
+                  2,
+                  2
+                ],
+                "rowsReadMedian": 20,
+                "msMedian": 16.06
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 8.98
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 2,
+                "statementsRange": [
+                  2,
+                  2
+                ],
+                "rowsReadMedian": 100,
+                "msMedian": 13.51
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 8.38
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 2,
+                "statementsRange": [
+                  2,
+                  2
+                ],
+                "rowsReadMedian": 20,
+                "msMedian": 14.59
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 7.61
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 2,
+                "statementsRange": [
+                  2,
+                  2
+                ],
+                "rowsReadMedian": 100,
+                "msMedian": 9.76
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 5.98
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "before-787781c": {
+      "runs": [
+        {
+          "run": 1,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 2000,
+                "msMedian": 19.52
+              },
+              "secondCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 2000,
+                "msMedian": 17.41
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 10000,
+                "msMedian": 50.29
+              },
+              "secondCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 10000,
+                "msMedian": 50.51
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 2000,
+                "msMedian": 15.55
+              },
+              "secondCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 2000,
+                "msMedian": 14.77
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 10000,
+                "msMedian": 46.53
+              },
+              "secondCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 10000,
+                "msMedian": 46.71
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 2000,
+                "msMedian": 14.85
+              },
+              "secondCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 2000,
+                "msMedian": 16.59
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 10000,
+                "msMedian": 48.26
+              },
+              "secondCall": {
+                "statementsMedian": 1,
+                "statementsRange": [
+                  1,
+                  1
+                ],
+                "rowsReadMedian": 10000,
+                "msMedian": 49.44
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "before-c701e8d": {
+      "runs": [
+        {
+          "run": 1,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 3,
+                "statementsRange": [
+                  3,
+                  3
+                ],
+                "rowsReadMedian": 2010,
+                "msMedian": 16.06
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 6.9
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 3,
+                "statementsRange": [
+                  3,
+                  3
+                ],
+                "rowsReadMedian": 10050,
+                "msMedian": 26.23
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 7.01
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 3,
+                "statementsRange": [
+                  3,
+                  3
+                ],
+                "rowsReadMedian": 2010,
+                "msMedian": 12.86
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 6.34
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 3,
+                "statementsRange": [
+                  3,
+                  3
+                ],
+                "rowsReadMedian": 10050,
+                "msMedian": 26.6
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 7.52
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "viewersPerCase": 10,
+          "membersPerRoom": 200,
+          "cases": [
+            {
+              "rooms": 10,
+              "firstCall": {
+                "statementsMedian": 3,
+                "statementsRange": [
+                  3,
+                  3
+                ],
+                "rowsReadMedian": 2010,
+                "msMedian": 15.36
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 8.21
+              }
+            },
+            {
+              "rooms": 50,
+              "firstCall": {
+                "statementsMedian": 3,
+                "statementsRange": [
+                  3,
+                  3
+                ],
+                "rowsReadMedian": 10050,
+                "msMedian": 26.61
+              },
+              "secondCall": {
+                "statementsMedian": 0,
+                "statementsRange": [
+                  0,
+                  0
+                ],
+                "rowsReadMedian": 0,
+                "msMedian": 8.26
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img"><title>전달을 저장과 따로 하던 구조와, 저장에 성공한 메시지만 전달하는 구조</title><desc>왼쪽은 Kafka 에서 받은 메시지를 저장 컨슈머와 전달 컨슈머가 따로 처리하던 구조다. 저장이 실패해도 전달은 이미 끝나 다른 사람 화면에 보인다. 오른쪽은 저장 컨슈머가 DB 저장에 성공한 뒤에만 전달하는 구조다. 저장이 실패한 메시지는 재시도 뒤 격리되고 화면에는 보이지 않는다.</desc>
+<style>
+  .box { fill: #161b22; stroke: #8b949e; stroke-width: 1.5; }
+  .hot { fill: #3d1214; stroke: #ff7b72; stroke-width: 2; }
+  .good { fill: #12261e; stroke: #3fb950; stroke-width: 2; }
+  .panel { fill: none; stroke: #3d444d; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .line { stroke: #8b949e; stroke-width: 1.6; fill: none; }
+  .bad { stroke: #ff7b72; stroke-width: 1.8; fill: none; }
+  .ok { stroke: #3fb950; stroke-width: 1.8; fill: none; }
+  .life { stroke: #6e7681; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #e6edf3; }
+  .t { font-size: 15px; font-weight: 600; }
+  .s { font-size: 12.5px; fill: #9198a1; }
+  .h { font-size: 14px; font-weight: 700; }
+  .n { font-size: 12.5px; }
+  .red { fill: #ff7b72; } .green { fill: #3fb950; }
+  .ah { fill: #8b949e; } .ahbad { fill: #ff7b72; } .ahok { fill: #3fb950; }
+</style>
+
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="panel" x="20" y="20" width="410" height="360" rx="10"/><text class="h red" x="36" y="46">수정 전. 저장과 전달이 따로 간다</text><rect class="box" x="40" y="150" width="110" height="80" rx="8"/><text class="t" x="95.0" y="185.5" text-anchor="middle">Kafka</text><text class="s" x="95.0" y="204.5" text-anchor="middle">메시지 이벤트</text><rect class="box" x="215" y="70" width="195" height="76" rx="8"/><text class="t" x="312.5" y="103.5" text-anchor="middle">전달 컨슈머</text><text class="s" x="312.5" y="122.5" text-anchor="middle">받는 즉시 화면으로</text><rect class="hot" x="215" y="235" width="195" height="76" rx="8"/><text class="t" x="312.5" y="259.0" text-anchor="middle">저장 컨슈머</text><text class="s" x="312.5" y="278.0" text-anchor="middle">DB 저장</text><text class="s" x="312.5" y="297.0" text-anchor="middle">실패해도 전달은 이미 끝남</text><path class="line" d="M150 175L213 115" marker-end="url(#a)"/><path class="bad" d="M150 205L213 265" marker-end="url(#ab)"/><text class="s" x="40" y="350" text-anchor="start">DB 에 없는 메시지가 다른 사람 화면에 남는다</text><rect class="panel" x="450" y="20" width="410" height="360" rx="10"/><text class="h green" x="466" y="46">수정 후. 저장에 성공해야 전달한다</text><rect class="box" x="470" y="150" width="110" height="80" rx="8"/><text class="t" x="525.0" y="185.5" text-anchor="middle">Kafka</text><text class="s" x="525.0" y="204.5" text-anchor="middle">메시지 이벤트</text><rect class="box" x="645" y="70" width="195" height="76" rx="8"/><text class="t" x="742.5" y="103.5" text-anchor="middle">저장 컨슈머</text><text class="s" x="742.5" y="122.5" text-anchor="middle">DB 저장</text><rect class="good" x="645" y="235" width="195" height="76" rx="8"/><text class="t" x="742.5" y="268.5" text-anchor="middle">전달</text><text class="s" x="742.5" y="287.5" text-anchor="middle">저장된 것만 화면으로</text><path class="line" d="M580 175L643 115" marker-end="url(#a)"/><path class="ok" d="M742 146L742 233" marker-end="url(#ao)"/><text class="n green" x="754" y="195" text-anchor="start">성공</text><text class="s" x="470" y="350" text-anchor="start">실패한 메시지는 재시도 뒤 격리되고 화면에는 보이지 않는다</text></svg>

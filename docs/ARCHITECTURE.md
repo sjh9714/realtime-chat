@@ -94,7 +94,7 @@ Kafka publish key는 roomId입니다. 같은 방의 메시지는 같은 partitio
 
 ## Claim boundary
 
-- 현재 성능 주장: 없음.
+- 현재 측정 근거는 README와 `docs/evidence/2026-12-01-*/`입니다. 한 대의 로컬 장비에서 컨테이너 자원을 제한하고 잰 값이며 운영 성능 주장이 아닙니다.
 - historical unpinned archive의 수치는 현재 room-list와 persistence pipeline의 evidence가 아닙니다.
 - local E2E는 실패 순서와 복구 결과를 검증하며 production latency, delivery completeness, SLO를 보장하지
   않습니다.

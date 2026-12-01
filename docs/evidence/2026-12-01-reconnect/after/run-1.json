@@ -1,0 +1,83 @@
+{
+  "receivers": 10,
+  "sent": 120,
+  "stored": 120,
+  "offlineMs": 5000,
+  "expectedDeliveries": 1200,
+  "missedWithLiveOnly": 400,
+  "missedAfterBackfill": 0,
+  "filledByBackfill": 400,
+  "receivedTwiceAndDeduplicated": 10,
+  "perReceiver": [
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    },
+    {
+      "missedWithLiveOnly": 40,
+      "missedAfterBackfill": 0,
+      "filledByBackfill": 40,
+      "receivedTwiceAndDeduplicated": 1,
+      "backfillCalls": 1
+    }
+  ]
+}
