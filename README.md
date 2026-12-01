@@ -1,185 +1,110 @@
 # Realtime Chat
 
-> 서버가 여러 대여도 메시지가 사라지거나 두 번 보이지 않도록, 저장과 전달에서 생기는 문제를 직접 재현하고 측정한 실시간 채팅 서비스
+> 서버가 여러 대로 늘어나도 메시지가 사라지거나 두 번 보이지 않도록 **저장 후 전달 · 교차 노드 전파 · 단절 구간 복구 · 목록 조회 최적화**를 직접 재현하고 측정한 다중 서버 실시간 채팅 서비스
 
-Realtime Chat은 소규모 팀을 위한 그룹 채팅 개인 프로젝트입니다. 이 문서는 서버 두 대가 Kafka와 Redis를 거쳐 메시지를 저장하고 전달하는 구성에서 풀어 본 문제 네 가지를 다룹니다. 서비스 화면과 기능은 [아래](#서비스-화면)에 있습니다.
+[포트폴리오 상세](https://sjh9714.vercel.app/projects/realtime-chat) · [서비스 · 코드 안내](docs/SERVICE_GUIDE.md) · [구조 설명](docs/ARCHITECTURE.md) · [Redis 구성의 한계](docs/REDIS_LIMITATIONS.md) · [검증 기록](docs/VERIFICATION.md)
 
-| 문제 | 한 일 | 결과 |
-|---|---|---|
-| [저장에 실패한 메시지가 화면에 남는다](#1-저장에-실패한-메시지가-화면에-남는다) | 저장에 성공한 메시지만 전달하도록 순서를 바꿈 | DB에 없는데 화면에 보인 메시지 50건 → 0건 |
-| [서버가 두 대면 메시지가 빠지거나 겹친다](#2-서버가-두-대면-메시지가-빠지거나-겹친다) | Kafka로 순서를 잡고 Redis로 모든 서버에 알림 | 4,900건 모두 한 번씩 도착, 누락 · 중복 · 순서 어긋남 0건 |
-| [끊겼다 붙으면 그 사이 메시지가 빈다](#3-끊겼다-붙으면-그-사이-메시지가-빈다) | 마지막으로 받은 번호 이후를 다시 조회해 채움 | 1,200건 중 398~400건 누락 → 0건 |
-| [채팅방 목록이 방마다 멤버 전원을 읽는다](#4-채팅방-목록이-방마다-멤버-전원을-읽는다) | 목록에 필요한 값만 읽도록 조회를 나눔 | 조회 한 번에 읽는 행 10,000행 → 100행 |
-
-## 측정 조건
-
-| 항목 | 값 |
+| 항목 | 내용 |
 |---|---|
-| 장비 | Apple M4, 메모리 16GB, Docker Desktop |
-| 컨테이너 제한 | 앱 2대 각각 CPU 2개 · 2GB, PostgreSQL CPU 2개 · 2GB, Kafka CPU 2개 · 2GB, Redis CPU 1개 · 512MB |
-| 반복 | 워밍업 1회 뒤 본측정 3회. 표에는 3회의 값 또는 범위를 적음 |
-| 부하 | Node 스크립트가 같은 장비에서 WebSocket(STOMP)과 HTTP로 접속 |
-| 원본 | `docs/evidence/2026-12-01-*/`에 환경 기록, 회차별 결과, 요약(`summary.json`) |
+| 유형 · 기간 | 개인 프로젝트 · 설계 · 구현 · 다중 노드 장애 재현 및 측정 전체 (2026.02 ~ 2026.12) |
+| 핵심 기술 | Java 21 · Spring Boot 3.4 · WebSocket(STOMP) · Apache Kafka · Redis 7 Pub/Sub · PostgreSQL 16 · React 19 · Zustand |
 
-실사용자가 없는 프로젝트라 트래픽은 가정한 값입니다. 가정과 근거는 문제마다 적었습니다. 수정 전 코드는 그 커밋의 소스로 같은 스택을 띄워 같은 스크립트로 쟀습니다.
+## 서비스 소개와 주요 화면
 
-## 1. 저장에 실패한 메시지가 화면에 남는다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-persist-order-dark.svg"><img src="docs/assets/architecture/story-persist-order-light.svg" alt="전달을 저장과 따로 하던 구조와 저장에 성공한 메시지만 전달하는 구조" width="880"/></picture>
-
-**문제**
-
-- 메시지는 Kafka로 들어온 뒤 저장되고 전달됩니다. 수정 전에는 저장과 전달을 서로 다른 컨슈머가 따로 했습니다.
-- 저장이 실패해도 전달은 이미 끝나 있어서, DB에 없는 메시지가 다른 사람 화면에 남았습니다. 새로 고치면 사라지는 메시지입니다.
-- 가정한 트래픽은 10명이 있는 방에서 한 명이 100건을 보내고 그중 50건의 저장이 실패하는 것입니다. 실패는 DB 트리거로 넣었습니다.
-
-**해결**
-
-- 전달을 저장 뒤로 옮겼습니다. 저장 컨슈머가 DB 커밋에 성공한 메시지만 Redis로 알립니다.
-- 먼저 전달하고 저장이 실패하면 취소 메시지를 보내는 방법도 있습니다. 하지만 없는 메시지가 잠깐이라도 보이고, 취소 전달이 또 실패할 수 있어서 택하지 않았습니다.
-- 저장에 실패한 메시지는 다시 시도한 뒤 따로 격리합니다. 보낸 사람에게는 접수와 **서버 저장 완료**를 구분해 알립니다.
-
-**결과**
-
-| 코드 | 저장이 거부된 50건 중 다른 사람 화면에 보인 메시지 | 그 전달 건수 (받는 사람 9명) | 저장된 50건의 전달 |
-|---|---|---|---|
-| 수정 전 (`ec3429c`) | 50건 | 450건 | 450건 (기대 450건) |
-| 수정 후 | 0건 | 0건 | 450건 (기대 450건) |
-
-두 코드 모두 거부된 50건은 DB에 한 건도 남지 않았습니다. 수정 전에는 그 50건이 받는 사람 모두의 화면에 보였고, 수정 후에는 보이지 않았습니다. 대신 전달이 저장 시간만큼 늦어집니다. 근거는 [`docs/evidence/2026-12-01-persist-order/`](docs/evidence/2026-12-01-persist-order/summary.json)입니다.
-
-## 2. 서버가 두 대면 메시지가 빠지거나 겹친다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-fanout-dark.svg"><img src="docs/assets/architecture/story-fanout-light.svg" alt="서버 두 대에 나뉘어 접속한 사용자에게 같은 메시지가 전달되는 흐름" width="880"/></picture>
-
-**문제**
-
-- 사용자는 서버 두 대에 나뉘어 접속합니다. 한 서버에 들어온 메시지를 다른 서버에 붙은 사람도 받아야 합니다.
-- 서버를 건너는 동안 메시지가 빠지거나, 다시 보내는 과정에서 두 번 보이거나, 순서가 뒤바뀌면 안 됩니다.
-- 가정한 트래픽은 50명이 있는 방에서 2명이 각각 50건을 초당 8건씩 보내는 것입니다. 받아야 하는 전달은 100건 × 49명으로 4,900건입니다.
-
-**해결**
-
-- 메시지를 Kafka에 넣을 때 방 번호를 키로 써서, 같은 방의 메시지가 한 줄로 처리되게 했습니다.
-- 저장한 뒤 Redis Pub/Sub으로 알리면 모든 서버가 받아 자기에게 접속한 사람에게 보냅니다. 서버끼리 서로의 주소를 알 필요가 없습니다.
-- 같은 메시지가 다시 처리되어도 한 번만 저장되도록 Kafka 위치와 클라이언트가 붙인 번호에 중복 방지 제약을 걸었습니다.
-
-**결과**
-
-| 회차 | 기대 | 도착 | 누락 | 중복 | 순서 어긋남 | 보낸 뒤 받기까지 (중앙값 · p95) |
-|---|---|---|---|---|---|---|
-| 1 | 4,900건 | 4,900건 | 0건 | 0건 | 0건 | 31ms · 51ms |
-| 2 | 4,900건 | 4,900건 | 0건 | 0건 | 0건 | 29ms · 50ms |
-| 3 | 4,900건 | 4,900건 | 0건 | 0건 | 0건 | 27ms · 41ms |
-
-지연 시간은 보내는 쪽과 받는 쪽이 같은 장비라서 네트워크 지연이 빠진 값입니다. 회차별 송수신 원본은 묶어서 함께 넣었고 `node scripts/bench/validate-fanout.mjs`로 다시 검증할 수 있습니다. 근거는 [`docs/evidence/2026-12-01-fanout/`](docs/evidence/2026-12-01-fanout/summary.json)입니다.
-
-## 3. 끊겼다 붙으면 그 사이 메시지가 빈다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-reconnect-dark.svg"><img src="docs/assets/architecture/story-reconnect-light.svg" alt="연결이 끊겼다 붙은 사용자가 놓친 메시지를 마지막 수신 번호로 채우는 흐름" width="880"/></picture>
-
-**문제**
-
-- 모바일에서는 연결이 자주 끊깁니다. 끊긴 동안 지나간 메시지는 다시 연결해도 오지 않습니다.
-- 사용자는 대화가 이어진 줄 알지만 중간이 비어 있습니다.
-- 가정한 트래픽은 한 명이 120건을 초당 8건씩 보내는 동안 받는 사람 10명이 저마다 다른 시점에 5초씩 끊기는 것입니다.
-
-**해결**
-
-- 받는 쪽이 마지막으로 받은 메시지 번호를 기억하고, 다시 연결하면 그 번호 이후를 한 번 조회해 채웁니다.
-- 순서는 구독을 먼저 걸고 조회를 나중에 합니다. 그 사이 도착해 양쪽에 모두 들어온 메시지는 번호로 걸러 냅니다.
-- 서버가 사람마다 못 받은 메시지를 쌓아 두는 방법도 있지만 서버가 접속 상태를 계속 들고 있어야 합니다. 번호 하나만 기억하면 되는 쪽을 택했습니다.
-
-**결과**
-
-| 회차 | 받아야 하는 전달 | 실시간만 받았을 때 누락 | 보충 조회 뒤 누락 | 양쪽에 겹쳐 걸러 낸 메시지 |
-|---|---|---|---|---|
-| 1 | 1,200건 | 400건 | 0건 | 10건 |
-| 2 | 1,200건 | 398건 | 0건 | 10건 |
-| 3 | 1,200건 | 399건 | 0건 | 10건 |
-
-두 값은 같은 실행에서 함께 셌습니다. 실시간으로 받은 것만 세면 수정 전 동작이고, 보충 조회 결과를 합치면 지금 동작입니다. 근거는 [`docs/evidence/2026-12-01-reconnect/`](docs/evidence/2026-12-01-reconnect/summary.json)입니다.
-
-## 4. 채팅방 목록이 방마다 멤버 전원을 읽는다
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/story-room-list-dark.svg"><img src="docs/assets/architecture/story-room-list-light.svg" alt="채팅방 목록 조회에서 방마다 멤버 전원을 읽던 구조와 필요한 값만 읽는 구조" width="880"/></picture>
-
-**문제**
-
-- 목록 화면에 필요한 것은 방 이름, 인원 수, 마지막 메시지 정도입니다. 그런데 초기 코드는 방마다 멤버 전원을 객체로 읽어 왔습니다.
-- 조회는 한 번이었지만 읽는 양이 방 수 × 인원 수로 늘었습니다. 이 프로젝트의 예전 문서는 이 문제를 조회 횟수가 느는 문제로 적었는데, 재 보니 횟수가 아니라 읽는 양의 문제였습니다.
-- 가정한 트래픽은 200명이 들어 있는 방 50개의 목록을 조회하는 것입니다.
-
-**해결**
-
-- 목록에 필요한 값만 읽는 조회, 1:1 방의 상대 이름 조회, 방별 마지막 메시지 조회로 나눴습니다. 조회 횟수는 늘지만 읽는 양은 방 수에만 비례합니다.
-- 이번 측정에서 상대 이름 조회가 그룹 방에서도 멤버 전원의 이름을 읽고 있는 것을 찾았습니다. 1:1 방에만 조회하도록 고쳤습니다.
-- 같은 사용자의 반복 조회는 Redis에 둔 결과를 씁니다.
-
-**결과**
-
-| 코드 | SQL 문 | DB가 돌려준 행 | 걸린 시간 | 두 번째 조회 |
-|---|---|---|---|---|
-| 2월 코드 (`787781c`) | 1문 | 10,000행 | 48.3ms | 1문 · 49.4ms |
-| 측정 전 코드 (`c701e8d`) | 3문 | 10,050행 | 26.6ms | 0문 · 7.5ms |
-| 지금 코드 | 2문 | 100행 | 13.5ms | 0문 · 8.1ms |
-
-방 50개 기준이고 걸린 시간은 사용자 10명의 중앙값입니다. 읽는 행이 10,000행에서 100행으로 줄었고, 걸린 시간은 48.3ms에서 13.5ms가 됐습니다. 방이 10개일 때도 SQL 문 수는 같습니다(2문). 방 개수가 달라도 SQL 문 수가 같은지는 테스트로 고정했습니다. 근거는 [`docs/evidence/2026-12-01-room-list/`](docs/evidence/2026-12-01-room-list/summary.json)입니다.
-
-## 서비스 화면
+소규모 팀이 1:1과 그룹 대화를 오가는 실시간 채팅 서비스입니다. 서버가 2대로 나뉘어도 방장은 7일 유효 초대 링크 발급 · 권한 이전 · 내보내기를 수행할 수 있고, 사용자는 전송 접수(`ACCEPTED`)와 DB 저장 완료(`PERSISTED`) 상태를 구분해 보며, 연결이 끊겼다 돌아와도 놓친 메시지를 자동으로 이어 받습니다.
 
 ![Realtime Chat에서 초대한 팀원과 대화하는 화면](docs/assets/screens/demo-desktop.png)
 
-| 기능 | 사용자가 할 수 있는 일 |
-|---|---|
-| 그룹과 초대 | 그룹을 만들고 7일간 유효한 초대로 참여합니다. 방장은 링크를 폐기하거나 다시 발급합니다. |
-| 메시지 | 실시간으로 대화하고 저장 상태를 확인합니다. 불확실한 전송은 조회하거나 같은 요청으로 다시 보냅니다. |
-| 대화 기록 | 참여 전 대화도 읽고 이전 페이지를 불러옵니다. 다시 연결되면 놓친 기록을 채웁니다. |
-| 구성원 관리 | 방장 이전, 내보내기, 퇴장을 처리합니다. 마지막 구성원이 나가면 그룹이 종료됩니다. |
-
 <details>
-<summary>모바일 그룹 관리</summary>
+<summary>대화 상세 · 모바일 그룹 관리 화면 보기</summary>
 
-<img src="docs/assets/screens/group-management-mobile.png" alt="방장이 초대와 구성원을 관리하는 모바일 화면" width="320" />
+![그룹 대화 화면](docs/assets/screens/conversation.png)
+
+<img src="docs/assets/screens/group-management-mobile.png" alt="방장이 초대와 구성원을 관리하는 모바일 화면" width="300" />
 
 </details>
 
-## 실행 방법
+| 기능 | 사용자 흐름 | 연결 컨트롤러 · 핵심 서비스 |
+|---|---|---|
+| **1:1 · 그룹 · 초대** | 그룹 생성, 7일 유효 초대 링크 발급 · 폐기, 방장 이전 · 퇴장 | `ChatRoomController` · `GroupController` · `GroupService` |
+| **실시간 메시지** | STOMP 송수신, 접수/저장 완료 상태 분리, BOT 안내봇 타임라인 | `ChatMessageController` · `ChatMessageProducer` |
+| **단절 복구 · 기록** | 커서 기반 이전 기록 조회 및 마지막 수신 ID 이후 보충 동기화 | `MessageController` · `MessageService` |
+| **목록 · 읽음 · 캐시** | 최근 메시지 · 시각 순 정렬, 읽음 처리, 영향 사용자만 선택 무효화 | `ChatRoomService` · `ReadReceiptConsumer` |
 
-서비스를 띄울 때는 Python 3와 Docker가 필요합니다. 기본 구성은 서버 한 대와 PostgreSQL만 씁니다.
+## 시스템 구조
 
-```sh
-python3 scripts/init-service-env.py
-docker compose --env-file .env.service -p chat-service -f compose.service.yml up -d --build --wait
+사용자가 `app-1` · `app-2`에 나뉘어 접속해도 서버끼리 직접 주소를 알지 않습니다. Kafka 방 ID 파티션으로 순서를 직렬화하고, 단일 저장 컨슈머가 PostgreSQL 커밋에 성공한 뒤에만 message ID와 함께 Redis Pub/Sub으로 모든 노드에 전파합니다.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="Realtime Chat 다중 서버 시스템 아키텍처" width="920"/></picture>
+
+## 메시지 생명주기와 재연결 순서
+
+```text
+[송신] Client ──STOMP──▶ app-1 ──Kafka(key=roomId)──▶ MessagePersistenceConsumer
+                                                           │ 1. PostgreSQL 커밋 (실패 시 ACK 보류 · 발행 안 함)
+                                                           ▼ 2. message ID 포함 Redis Pub/Sub 발행
+                                                    app-1 · app-2 ──▶ 전체 구독자 화면 전달 (PERSISTED)
+
+[재연결] 5초 단절 후 복구: (1) 실시간 구독 먼저 복구 ──▶ (2) lastReceivedId 이후 보충 조회 ──▶ (3) ID 중복 제거
 ```
 
-`http://localhost:4178`을 브라우저 창 두 개에서 열고 계정을 만든 뒤, 한 계정이 만든 그룹의 초대 링크로 다른 계정이 참여합니다.
+## 주요 설계 결정과 트레이드오프 (2026-12-01 서버 2대 3회 반복 측정)
 
-위의 측정을 다시 돌릴 때는 Node 22가 더 필요합니다. 서버 두 대, Kafka, Redis를 쓰는 구성으로 뜹니다.
+### 1. 저장 후 전달: 유령 메시지 `50건 → 0건`
+
+- **왜 먼저 전달 후 취소(Compensation)를 택하지 않았나**: 먼저 브로드캐스트하고 DB 저장 실패 시 취소 이벤트를 보내면 없는 메시지가 잠깐이라도 노출되고, 취소 전달 자체가 실패할 위험이 남습니다.
+- **선택**: 전달을 저장 컨슈머의 DB 커밋 뒤로 옮겼습니다. 대신 전달 지연이 DB 커밋 시간만큼 늘어나지만, 정합성이 속도보다 우선인 채팅 도메인에 맞는 트레이드오프입니다. (수정 전 `ec3429c` 유령 노출 50건 · 450전달 → 수정 후 **0건**)
+
+### 2. 다중 서버 Fan-out & 재연결 보충 (`4,900/4,900건` · 누락 `398~400 → 0건`)
+
+- **왜 서버별 미수신 큐 대신 클라이언트 커서 보충을 택했나**: 서버가 사용자별 미수신 버퍼를 들고 있으면 노드 장애 · 확장 시 상태 관리가 복잡해집니다. 클라이언트가 마지막 수신 ID만 기억하고 재연결 시 `구독 복구 → 이후 구간 조회 → ID 중복 제거`를 수행하면 서버를 무상태에 가깝게 유지할 수 있습니다.
+- **결과**: 서버 2대 · 50명 기준 **4,900건 3회 연속 누락 · 중복 · 순서 어긋남 0건**(중앙값 27~31ms · p95 41~51ms), 5초 단절 10명이 놓친 **398~400건도 3회 연속 누락 0건**(겹친 10건 ID로 제거).
+
+### 3. 채팅방 목록 조회: 곱셈 읽기 제거 (`10,000행 → 100행`, `48.3ms → 13.5ms`)
+
+- **측정으로 바로잡은 원인**: 예전에는 쿼리 횟수(N+1) 문제로 추정했으나, 실측 결과 초기 `JOIN FETCH`가 1문으로 방 50개 × 멤버 200명(10,000행)을 전부 읽어 오는 **읽기량 폭증**이 본질이었습니다.
+- **선택**: 목록 DTO(6컬럼) + 최근 메시지 IN 배치 1문으로 나누고(1:1 방만 상대 닉네임 조회), 반복 조회는 Redis 캐시(커밋 이후 영향 사용자만 선택 무효화)로 처리했습니다.
+
+| 코드 | SQL 문 | DB 반환 행 | 첫 조회 중앙값 | 두 번째 조회 |
+|---|---:|---:|---:|---:|
+| 2월 코드 (`787781c`) | 1문 | 10,000행 | 48.3ms | 1문 · 49.4ms |
+| 측정 전 코드 (`c701e8d`) | 3문 | 10,050행 | 26.6ms | 0문 · 7.5ms |
+| **현재 코드** | **2문 (방 수 무관)** | **100행** | **13.5ms** | **0문 · 8.1ms** |
+
+<details>
+<summary>측정 환경 및 원본 근거 파일 (2026-12-01)</summary>
+
+- **환경**: Apple M4 · 16GB · Docker Desktop (앱 2대 · PostgreSQL · Kafka 각 CPU 2 · 2GB, Redis CPU 1 · 512MB) · 워밍업 1회 + 본측정 3회
+- **근거**: [`persist-order/summary.json`](docs/evidence/2026-12-01-persist-order/summary.json) · [`fanout/summary.json`](docs/evidence/2026-12-01-fanout/summary.json) · [`reconnect/summary.json`](docs/evidence/2026-12-01-reconnect/summary.json) · [`room-list/summary.json`](docs/evidence/2026-12-01-room-list/summary.json)
+
+</details>
+
+## 코드 읽기 지도 (Start Here)
+
+| 관심 주제 | 핵심 파일 | 확인할 내용 |
+|---|---|---|
+| 저장 후 발행 컨슈머 | [`consumer/MessagePersistenceConsumer.java`](src/main/java/com/realtime/chat/consumer/MessagePersistenceConsumer.java) · [`service/MessagePersistenceService.java`](src/main/java/com/realtime/chat/service/MessagePersistenceService.java) | DB 커밋 성공 뒤에만 Redis 발행 · 실패 시 ACK 보류 |
+| 교차 노드 Pub/Sub | [`service/RedisPubSubService.java`](src/main/java/com/realtime/chat/service/RedisPubSubService.java) | 서버 2대 브로드캐스트 및 payload 기반 목적지 라우팅 |
+| 목록 DTO · 선택 무효화 | [`service/ChatRoomService.java`](src/main/java/com/realtime/chat/service/ChatRoomService.java) · [`repository/ChatRoomRepository.java`](src/main/java/com/realtime/chat/repository/ChatRoomRepository.java) | 10,000행→100행 조회 분리 및 Redis 캐시 선택 무효화 |
+| 단절 보충 · 커서 조회 | [`service/MessageService.java`](src/main/java/com/realtime/chat/service/MessageService.java) · [`controller/MessageController.java`](src/main/java/com/realtime/chat/controller/MessageController.java) | 마지막 수신 ID 이후 보충 동기화 및 커서 페이징 |
+| 쿼리 수 고정 테스트 | [`ChatRoomListQueryCountIntegrationTest.java`](src/test/java/com/realtime/chat/ChatRoomListQueryCountIntegrationTest.java) | 방 개수와 무관하게 SQL 문 수 고정 검증 |
+
+## 실행 및 검증
 
 ```sh
-# 문제 2. 서버 두 대에 나뉜 50명에게 100건
-scripts/bench/run-story.sh docs/evidence/<새 폴더> fanout
+# 1. 기본 서비스 실행 (http://localhost:4178 · 브라우저 2창으로 실시간 확인)
+python3 scripts/init-service-env.py
+docker compose --env-file .env.service -p chat-service -f compose.service.yml up -d --build --wait
 
-# 문제 1. 수정 전 커밋과 지금 코드를 차례로 띄워 비교
+# 2. 단위 · 통합 테스트
+./gradlew test
+
+# 3. 서버 2대 정합성 · Fan-out 시나리오 재현 (Node 22 필요)
+scripts/bench/run-story.sh docs/evidence/<새 폴더> fanout
 scripts/bench/run-story.sh docs/evidence/<새 폴더> persist-order ec3429c
 ```
 
-나머지 이야기 이름은 [`scripts/bench/run-story.sh`](scripts/bench/run-story.sh)의 머리말에 있습니다. 테스트는 `./gradlew test`로 돌립니다.
+## 한계 및 문서
 
-## 한계
-
-- 한 대의 맥에서 앱과 DB, 부하 스크립트를 함께 돌린 측정입니다. 운영 환경의 처리량이나 지연 시간이 아닙니다.
-- 사용자 50명, 메시지 100~120건 규모입니다. 오래 이어지는 부하나 더 큰 방은 재지 않았습니다.
-- 서버를 강제로 내리거나 Kafka와 Redis가 멈추는 상황은 이번 측정에 넣지 않았습니다.
-- 실사용자는 없습니다.
-
-## 사용 기술
-
-Java 21, Spring Boot, WebSocket(STOMP), Kafka, Redis, PostgreSQL, JPA, React, TypeScript, Docker Compose
-
-## 문서
-
-[서비스와 코드 안내](docs/SERVICE_GUIDE.md) · [검증 기록](docs/VERIFICATION.md) · [구조 설명](docs/ARCHITECTURE.md) · [Redis 구성의 한계](docs/REDIS_LIMITATIONS.md) · [예전 측정 기록](docs/PERF_RESULT.md) · [이미지 출처](docs/assets/README.md)
-
-개인 프로젝트이며 AI 지원 구현과 로컬 검증으로 진행했습니다.
+- 단일 장비 로컬 컨테이너(50명 · 100~120건) 측정이며, 운영 네트워크 지연 · 장기 지속 부하 · 브로커 강제 종료 상황은 포함하지 않았습니다.
+- **상세 문서**: [서비스 · 코드 안내](docs/SERVICE_GUIDE.md) · [구조 설명](docs/ARCHITECTURE.md) · [Redis 구성의 한계](docs/REDIS_LIMITATIONS.md) · [검증 기록](docs/VERIFICATION.md) · [예전 측정 기록](docs/PERF_RESULT.md) · [이미지 출처](docs/assets/README.md)
