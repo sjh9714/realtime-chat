@@ -53,11 +53,38 @@
 
 사용자가 `app-1` · `app-2`에 나뉘어 접속해도 서버끼리 직접 주소를 알지 않습니다. Kafka 방 ID 파티션으로 순서를 직렬화하고, 단일 저장 컨슈머가 PostgreSQL 커밋에 성공한 뒤에만 message ID와 함께 Redis Pub/Sub으로 모든 노드에 전파합니다.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="Realtime Chat 다중 서버 시스템 아키텍처" width="920"/></picture>
+```mermaid
+flowchart LR
+  App1["채팅 서버 app-1<br/>STOMP · WebSocket"] -->|roomId 파티션| Kafka["Apache Kafka KRaft<br/>같은 방 순서 직렬화"]
+  Kafka --> Consumer["단일 저장 컨슈머<br/>실패 시 ACK 보류"]
+  Consumer -->|1. DB 커밋| PG["PostgreSQL 16<br/>메시지 영속화 · DTO 목록"]
+  Consumer -->|2. 커밋 후 전파| Redis["Redis 7 Pub/Sub<br/>전체 노드 전파 · 캐시 무효화"]
+  Redis --> App1
+  Redis --> App2["채팅 서버 app-2<br/>STOMP · WebSocket"]
+```
 
 ## 메시지 생명주기와 재연결 순서
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-lifecycle-dark.png"><img src="docs/assets/architecture/domain-lifecycle-light.png" alt="Realtime Chat 저장 후 전달 생명주기와 5초 단절 재연결 복구" width="960"/></picture>
+```mermaid
+sequenceDiagram
+  actor Sender as 발신자 (app-1)
+  participant Kafka as Kafka (roomId 파티션)
+  participant Consumer as 단일 저장 컨슈머
+  participant DB as PostgreSQL
+  participant Redis as Redis Pub/Sub
+  actor Receiver as 수신자 (app-2)
+
+  Sender->>Kafka: 메시지 발행
+  Kafka->>Consumer: 파티션 순서대로 소비
+  Consumer->>DB: INSERT + 트랜잭션 커밋
+  alt DB 커밋 성공
+    Consumer->>Redis: 확정된 messageId 브로드캐스트
+    Redis-->>Receiver: app-2 세션으로 실시간 전달
+  else DB 저장 실패
+    Consumer-->>Kafka: ACK 보류 (브로드캐스트 생략 · 유령 0건)
+  end
+  Note over Receiver,DB: 5초 단절 후 재연결 시: 구독 복구 -> lastMessageId 이후 커서 조회 -> ID 중복 제거
+```
 
 ## 주요 설계 결정과 트레이드오프 (2026-12-01 서버 2대 3회 반복 측정)
 
