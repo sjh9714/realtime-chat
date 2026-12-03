@@ -83,7 +83,7 @@ sequenceDiagram
   else DB 저장 실패
     Consumer-->>Kafka: ACK 보류 (브로드캐스트 생략 · 유령 0건)
   end
-  Note over Receiver,DB: 5초 단절 후 재연결 시: 구독 복구 -> lastMessageId 이후 커서 조회 -> ID 중복 제거
+  Note over DB,Receiver: 5초 단절 후 재연결 복구<br/>구독 복구 -> lastMessageId 이후 조회 -> ID 중복 제거
 ```
 
 ## 주요 설계 결정과 트레이드오프 (2026-12-01 서버 2대 3회 반복 측정)
