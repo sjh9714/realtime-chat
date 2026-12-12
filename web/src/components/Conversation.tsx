@@ -334,9 +334,7 @@ export function Conversation({
             }}
             placeholder={
               connectionStatus === 'ONLINE'
-                ? room.type === 'GROUP'
-                  ? `# ${room.displayName}에 메시지 보내기`
-                  : `${room.displayName}님에게 메시지 보내기`
+                ? '메시지를 입력하세요'
                 : '연결이 복구될 때까지 기다려 주세요'
             }
             maxLength={2000}
