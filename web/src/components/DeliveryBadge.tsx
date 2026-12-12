@@ -4,7 +4,6 @@ interface DeliveryBadgeProps {
   status: DeliveryStatus;
 }
 
-// 저장 확인은 상대방의 수신·읽음 확인과 다르다.
 const labels: Record<DeliveryStatus, string> = {
   SENDING: '보내는 중',
   ACCEPTED: '서버 접수',
@@ -16,8 +15,8 @@ const labels: Record<DeliveryStatus, string> = {
 export function DeliveryBadge({ status }: DeliveryBadgeProps) {
   return (
     <span className={`delivery-badge delivery-${status.toLowerCase()}`}>
-      <i aria-hidden="true" />
-      {labels[status]}
+      {status === 'PERSISTED' ? <span className="delivery-check" aria-hidden="true">✓</span> : <i aria-hidden="true" />}
+      <span>{labels[status]}</span>
     </span>
   );
 }

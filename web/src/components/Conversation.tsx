@@ -22,7 +22,7 @@ const EMPTY_USER_IDS: number[] = [];
 
 function formatMessageTime(value: string) {
   return new Intl.DateTimeFormat('ko-KR', {
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
   }).format(new Date(value));
 }
@@ -53,21 +53,13 @@ function sameDay(a: string, b: string) {
   );
 }
 
-/**
- * 연속 메시지를 묶는 간격.
- *
- * 메신저는 같은 사람이 이어 보낸 메시지에 이름과 아바타를 반복하지 않는다.
- * 5분은 Discord 실측이 아니라 통용값이다. 남의 계정을 뒤져 간격을 재는 대신
- * 흔히 쓰이는 값을 골랐다(`web/DESIGN.md`).
- */
+function avatarTone(senderId: number, mine: boolean) {
+  if (mine) return 'av-sky';
+  return Math.abs(senderId) % 2 === 0 ? 'av-slate' : 'av-mint';
+}
+
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 
-/**
- * 화면에 그릴 항목으로 펼친다. 날짜가 바뀌면 그 앞에 구분선을 끼운다.
- *
- * `head`는 묶음의 첫 줄(이름·아바타를 그린다), `tail`은 묶음의 마지막 줄(시각을 그린다).
- * 하나짜리 묶음은 둘 다 참이다.
- */
 type Entry =
   | { kind: 'divider'; key: string; label: string }
   | { kind: 'message'; key: string; message: ChatMessage; head: boolean; tail: boolean };
@@ -98,7 +90,6 @@ function buildEntries(messages: ChatMessage[]): Entry[] {
       key: String(message.id ?? message.clientMessageId),
       message,
       head: newDay || !runsWith(prev),
-      // 실패한 메시지는 다시 보내기 단추가 붙으므로 언제나 꼬리로 둔다
       tail: !runsWith(next) || message.status !== 'PERSISTED',
     });
   });
@@ -123,7 +114,7 @@ export function Conversation({
   const [unseen, setUnseen] = useState(false);
   const followBottom = useRef(true);
   const anchor = useRef<{ key: string; top: number } | null>(null);
-  const older = useChatStore(state => state.olderByRoom[room.id]);
+  const older = useChatStore((state) => state.olderByRoom[room.id]);
   const timelineRef = useRef<HTMLDivElement>(null);
   const messages = useChatStore((state) => state.messagesByRoom[room.id] ?? EMPTY_MESSAGES);
   const onlineIds = useChatStore((state) => state.onlineByRoom[room.id] ?? EMPTY_USER_IDS);
@@ -138,7 +129,6 @@ export function Conversation({
   });
   const lastPersisted = [...messages].reverse().find((message) => message.id !== null);
 
-  // Preserve the first visible message while older history is prepended.
   useLayoutEffect(() => {
     const timeline = timelineRef.current;
     if (!timeline) return;
@@ -158,13 +148,19 @@ export function Conversation({
     const timeline = timelineRef.current;
     if (!timeline || loadingOlder) return;
     const top = timeline.getBoundingClientRect().top;
-    const visible = [...timeline.querySelectorAll<HTMLElement>('[data-message-key]')].find(item => item.getBoundingClientRect().bottom > top);
+    const visible = [...timeline.querySelectorAll<HTMLElement>('[data-message-key]')].find((item) => item.getBoundingClientRect().bottom > top);
     if (visible) anchor.current = { key: visible.dataset.messageKey!, top: visible.getBoundingClientRect().top };
     followBottom.current = false;
-    setLoadingOlder(true); setHistoryError('');
-    try { await loadOlder(room.id); }
-    catch (error) { anchor.current = null; setHistoryError(error instanceof Error ? error.message : '이전 대화를 가져오지 못했습니다. 다시 시도해주세요.'); }
-    finally { setLoadingOlder(false); }
+    setLoadingOlder(true);
+    setHistoryError('');
+    try {
+      await loadOlder(room.id);
+    } catch (error) {
+      anchor.current = null;
+      setHistoryError(error instanceof Error ? error.message : '이전 대화를 가져오지 못했습니다. 다시 시도해주세요.');
+    } finally {
+      setLoadingOlder(false);
+    }
   }
 
   useEffect(() => {
@@ -190,10 +186,15 @@ export function Conversation({
         <button className="mobile-room-trigger" type="button" onClick={onOpenRooms} aria-label="대화 목록 열기">
           대화
         </button>
-        <div>
+        <div className="conversation-title-group">
+          {room.type === 'GROUP' ? (
+            <span className="conversation-hash" aria-hidden="true">#</span>
+          ) : (
+            <span className={`connection-dot connection-${connectionStatus.toLowerCase()}`} />
+          )}
           <h1>{room.displayName}</h1>
           <p>
-            <span className={`connection-dot connection-${connectionStatus.toLowerCase()}`} />
+            {room.type === 'GROUP' && <span className={`connection-dot connection-${connectionStatus.toLowerCase()}`} />}
             {connectionStatus === 'ONLINE'
               ? `${onlineIds.length}명 온라인`
               : connectionStatus === 'CONNECTING'
@@ -201,10 +202,12 @@ export function Conversation({
                 : '오프라인 · 재연결 중'}
           </p>
         </div>
-        {room.type === 'GROUP' && <button className="invite-copy" type="button" onClick={() => setManaging(true)}>구성원 관리</button>}
         <p className="member-summary">
           {detail.data?.members.map((member) => member.nickname).join(', ') ?? '멤버 확인 중'}
         </p>
+        {room.type === 'GROUP' && (
+          <button className="invite-copy" type="button" onClick={() => setManaging(true)}>구성원 관리</button>
+        )}
       </header>
 
       {managing && <GroupManagement token={token} roomId={room.id} userId={currentUser.id} onClose={() => setManaging(false)} />}
@@ -224,11 +227,14 @@ export function Conversation({
         aria-relevant="additions text"
         tabIndex={0}
       >
-        {older?.hasMore && <button className="history-more" type="button" disabled={loadingOlder} onClick={() => void previous()}>{loadingOlder ? '이전 대화 읽는 중…' : '이전 대화 더 보기'}</button>}
+        {older?.hasMore && (
+          <button className="history-more" type="button" disabled={loadingOlder} onClick={() => void previous()}>
+            {loadingOlder ? '이전 대화 읽는 중…' : '이전 대화 더 보기'}
+          </button>
+        )}
         {historyError && <p role="alert" className="form-error">{historyError}</p>}
         {messages.length === 0 && (
           <div className="conversation-empty">
-            {/* 큐와 DB 이야기를 여기서 하지 않는다. 빈 대화가 할 말은 하나다 */}
             <h2>첫 메시지를 보내 보세요.</h2>
           </div>
         )}
@@ -255,36 +261,42 @@ export function Conversation({
               data-status={message.status}
               data-message-key={message.id ?? message.clientMessageId}
             >
-              {/* 묶음의 첫 줄에만 아바타를 그린다. 이어지는 줄은 자리만 비워 나란히 선다 */}
-              {!mine && (
-                head
-                  ? <span className="message-avatar" aria-hidden="true">{message.senderNickname.slice(0, 1)}</span>
-                  : <span className="message-avatar message-avatar-blank" aria-hidden="true" />
+              {head ? (
+                <span className={`message-avatar ${avatarTone(message.senderId, mine)}`} aria-hidden="true">
+                  {message.senderNickname.slice(0, 1)}
+                </span>
+              ) : (
+                <span className="message-avatar message-avatar-blank" aria-hidden="true" />
               )}
               <div className="message-block">
-                {!mine && head && (
-                  <p className="message-sender">
-                    {message.senderNickname}
-                    {/* 봇을 사람인 척 두지 않는다. 색이 아니라 글자로 적는다 */}
-                    {message.senderBot && <span className="bot-badge">BOT</span>}
-                  </p>
+                {head && (
+                  <div className="message-head">
+                    <span className="message-sender">
+                      {message.senderNickname}
+                      {message.senderBot && <span className="bot-badge">BOT</span>}
+                    </span>
+                    <time className="message-time" dateTime={message.createdAt}>
+                      {formatMessageTime(message.createdAt)}
+                    </time>
+                    {mine && <DeliveryBadge status={message.status} />}
+                  </div>
                 )}
-                {/* 시각은 묶음의 마지막 줄에만, 말풍선 옆에 붙는다 */}
                 <div className="message-line">
                   <div className="message-bubble">
                     <p>{message.content}</p>
                   </div>
-                  {tail && (
+                  {!head && mine && (
                     <span className="message-meta">
-                      {mine && <DeliveryBadge status={message.status} />}
-                      <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
+                      <DeliveryBadge status={message.status} />
                     </span>
                   )}
                 </div>
                 {mine && ['FAILED', 'UNKNOWN'].includes(message.status) && (
                   <button className="message-retry" type="button" onClick={() => retry(message)}>다시 보내기</button>
                 )}
-                {mine && message.status === 'UNKNOWN' && <button type="button" className="message-retry" onClick={() => void checkMessage(room.id, message.clientMessageId)}>저장 여부 확인</button>}
+                {mine && message.status === 'UNKNOWN' && (
+                  <button type="button" className="message-retry" onClick={() => void checkMessage(room.id, message.clientMessageId)}>저장 여부 확인</button>
+                )}
                 {message.failureReason && <p className="message-error" role="alert">{message.failureReason}</p>}
               </div>
             </article>
@@ -292,40 +304,53 @@ export function Conversation({
         })}
       </div>
 
-      {unseen && <button type="button" className="latest-messages" onClick={() => {
-        followBottom.current = true;
-        timelineRef.current?.scrollTo({ top: timelineRef.current.scrollHeight });
-        setUnseen(false);
-        if (lastPersisted?.id) markRead.mutate(lastPersisted.id);
-      }}>최근 대화로 이동</button>}
+      {unseen && (
+        <button
+          type="button"
+          className="latest-messages"
+          onClick={() => {
+            followBottom.current = true;
+            timelineRef.current?.scrollTo({ top: timelineRef.current.scrollHeight });
+            setUnseen(false);
+            if (lastPersisted?.id) markRead.mutate(lastPersisted.id);
+          }}
+        >
+          최근 대화로 이동
+        </button>
+      )}
+
       <form className="composer" onSubmit={submit}>
         <label className="sr-only" htmlFor="message-content">메시지</label>
-        <textarea
-          id="message-content"
-          value={content}
-          onChange={(event) => setContent(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
+        <div className="composer-box">
+          <textarea
+            id="message-content"
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder={
+              connectionStatus === 'ONLINE'
+                ? room.type === 'GROUP'
+                  ? `# ${room.displayName}에 메시지 보내기`
+                  : `${room.displayName}님에게 메시지 보내기`
+                : '연결이 복구될 때까지 기다려 주세요'
             }
-          }}
-          placeholder={connectionStatus === 'ONLINE' ? '메시지를 입력하세요' : '연결이 복구될 때까지 기다려 주세요'}
-          maxLength={2000}
-          rows={1}
-          disabled={connectionStatus !== 'ONLINE'}
-        />
-        <div className="composer-actions">
-          {/*
-            글자 수는 한도에 가까워질 때만 보여준다. 메신저가 언제나 `0/2,000`을
-            띄워 두지는 않는다. 평소에는 알 이유가 없는 값이다.
-          */}
-          {content.length > 1800 && (
-            <span role="status">{content.length.toLocaleString('ko-KR')}/2,000</span>
-          )}
-          <button type="submit" disabled={connectionStatus !== 'ONLINE' || !content.trim()}>
-            보내기
-          </button>
+            maxLength={2000}
+            rows={1}
+            disabled={connectionStatus !== 'ONLINE'}
+          />
+          <div className="composer-actions">
+            {content.length > 1800 && (
+              <span role="status">{content.length.toLocaleString('ko-KR')}/2,000</span>
+            )}
+            <button type="submit" disabled={connectionStatus !== 'ONLINE' || !content.trim()}>
+              보내기
+            </button>
+          </div>
         </div>
       </form>
     </main>

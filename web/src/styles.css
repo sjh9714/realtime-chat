@@ -1,68 +1,54 @@
-/*
- * 값의 기준은 DESIGN.md다. 여기 없는 색·크기를 화면에서 즉석으로 만들지 않는다.
- *
- * 채팅은 오래 켜 두는 화면이다. 몇 초 보고 닫는 게 아니라 하루 종일 옆에 둔다.
- * 그래서 어둡고 조용해야 하고, 조밀하되 눈이 아프지 않아야 한다.
- *
- * Linear 실측(2026-08-07): 배경 rgb(8,9,10), 글자 #f7f8f8, 회색 계단 네 단계,
- * 제목 weight 510 자간 -1.4px, 모서리 2~6px, 액센트는 아주 적게.
- * 핵심은 **굵기가 아니라 색이 위계를 만든다**는 것이다.
- */
 :root {
   font-family: Pretendard, "Pretendard Variable", Inter, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
-  color: #f7f8f8;
-  background: #08090a;
+  color: #0f172a;
+  background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
-  --bg: #08090a;
-  --surface: #0e1011;
-  --raised: #16181a;
+  /* Cool Matte Graphite Rail */
+  --rail: #16181d;
+  --rail-head: #121418;
+  --rail-border: rgba(255, 255, 255, 0.08);
+  --rail-active: #272b36;
+  --rail-text: #f3f4f6;
+  --rail-dim: #9ca3af;
 
-  /* 선이 아니라 아주 옅은 면. 어두운 화면에서 1px 실선은 너무 세다. */
-  --line: rgba(255, 255, 255, 0.07);
-  --line-firm: rgba(255, 255, 255, 0.13);
+  /* Cool Snow-White Main Workspace */
+  --bg: #ffffff;
+  --canvas: #ffffff;
+  --surface: #f8fafc;
+  --raised: #f1f5f9;
+  --surface-muted: #f1f5f9;
 
-  /* 위계는 이 네 단계가 만든다. weight는 450~550에서 벗어나지 않는다. */
-  --text: #f7f8f8;
-  --text-2: #d0d6e0;
-  --text-3: #8a8f98;
-  /*
-   * 가장 흐린 글자. 처음엔 Linear에서 본 #62666d를 그대로 썼는데 재보니 --bg 위에서
-   * 3.45:1이었다. 눈으로 "충분히 보인다"고 판단했지 계산하지 않았던 것이다.
-   * 세 면(bg · surface · 네이비 패널) 모두에서 4.5:1을 넘는 가장 어두운 값으로 올렸다.
-   * bg 5.31 · surface 5.08 · navy 4.80.
-   */
-  --text-4: #80848c;
+  --line: #e2e8f0;
+  --line-firm: #cbd5e1;
+  --line-strong: #cbd5e1;
 
-  --accent: #7c8cff;
-  --ok: #4ade80;
-  --warn: #fbbf24;
-  --danger: #f87171;
+  --text: #0f172a;
+  --ink: #0f172a;
+  --text-2: #334155;
+  --text-3: #525c6e;
+  --muted: #525c6e;
+  --text-4: #64748b;
+
+  --accent: #0369a1;
+  --accent-strong: #075985;
+  --accent-soft: #f0f9ff;
+  --ok: #047857;
+  --success: #047857;
+  --online: #22c55e;
+  --warn: #b45309;
+  --warning: #b45309;
+  --danger: #dc2626;
 
   --radius: 6px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
-
-  /* 기존 이름을 쓰는 곳이 많아 잇는다. 새 코드에서는 위의 이름을 쓴다. */
-  --canvas: var(--bg);
-  --surface-muted: var(--raised);
-  --ink: var(--text);
-  --muted: var(--text-3);
-  --line-strong: var(--line-firm);
-  --accent-strong: #6b7bff;
-  --accent-soft: rgba(124, 140, 255, 0.14);
-  --success: var(--ok);
-  --warning: var(--warn);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body,
-#root {
+html, body, #root {
   min-width: 320px;
   min-height: 100%;
   margin: 0;
@@ -71,23 +57,19 @@ body,
 body {
   min-height: 100svh;
   overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
 }
 
-button,
-input,
-textarea {
-  font: inherit;
-}
-
-button {
-  color: inherit;
-}
+button, input, textarea { font: inherit; }
+button { color: inherit; }
 
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-a:focus-visible {
-  outline: 3px solid rgba(49, 95, 202, 0.28);
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -109,32 +91,37 @@ a:focus-visible {
   top: 8px;
   left: 8px;
   padding: 10px 14px;
-  color: var(--bg);
-  background: var(--accent-strong);
-  transform: translateY(-150%);
+  color: #ffffff;
+  background: var(--accent);
+  border-radius: 6px;
+  transform: translateY(-160%);
 }
+.skip-link:focus { transform: translateY(0); }
 
-.skip-link:focus {
-  transform: translateY(0);
-}
-
+/* ── Auth Screen ─────────────────────────────────────────────── */
 .wordmark {
   margin: 0;
-  font-size: clamp(2.4rem, 6vw, 5.5rem);
+  font-size: clamp(2.2rem, 5vw, 4rem);
   font-weight: 800;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.045em;
 }
 
 .wordmark-small {
-  font-size: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: #ffffff;
 }
 
 .eyebrow {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -142,64 +129,37 @@ a:focus-visible {
   display: grid;
   height: 100svh;
   overflow-y: auto;
-  grid-template-columns: minmax(0, 1.4fr) minmax(360px, 0.6fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
   min-height: 100svh;
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .auth-intro {
   position: relative;
   display: flex;
   min-height: 100svh;
-  padding: clamp(28px, 5vw, 72px);
+  padding: clamp(32px, 5vw, 72px);
   flex-direction: column;
-  /* 전에는 로고·문구·전달단계 3단이라 space-between이 맞았다. 단계 목록을 지워
-     2단이 되면서 문구가 화면 바닥에 붙었다. 위에서부터 쌓는다. */
   justify-content: flex-start;
   gap: 20px;
-  overflow: hidden;
-  /*
-   * 이 면은 밝은 테마의 잔재였다(중간 파랑). 회색 계단은 --bg 위에서 대비를 맞춰 둔 값이라
-   * 그보다 밝은 면 위에서는 --text-3가 3.34:1로 떨어졌다. 면을 어두운 쪽으로 내려
-   * 앱 전체가 같은 계단 위에 서게 했다. 파란 정체성은 남기되 명도만 맞춘다.
-   */
-  color: var(--text);
-  background: #0f1629;
+  color: var(--rail-text);
+  background: var(--rail);
 }
 
-.auth-intro::after {
-  position: absolute;
-  right: -13vw;
-  bottom: -26vw;
-  width: min(62vw, 760px);
-  aspect-ratio: 1;
-  border: 1px solid var(--line-firm);
-  border-radius: 50%;
-  content: "";
-}
-
-.auth-copy {
-  position: relative;
-  z-index: 1;
-  max-width: 780px;
-  animation: enter-up 520ms ease-out both;
-}
-
+.auth-copy { max-width: 560px; }
 .auth-copy h1 {
-  max-width: 20ch;
   margin: 0;
-  /* 전에는 최대 83px였다. 로그인 화면에서 가장 큰 것은 로고여야 한다 */
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
   letter-spacing: -0.02em;
-  color: var(--text-2);
+  color: #cbd5e1;
 }
 
 .auth-panel {
   display: flex;
-  width: min(100%, 520px);
-  padding: clamp(28px, 7vw, 80px);
+  width: min(100%, 480px);
+  padding: clamp(28px, 6vw, 68px);
   margin: auto;
   flex-direction: column;
   justify-content: center;
@@ -207,13 +167,13 @@ a:focus-visible {
 
 .auth-tabs {
   display: grid;
-  margin-bottom: 42px;
+  margin-bottom: 32px;
   grid-template-columns: 1fr 1fr;
   border-bottom: 1px solid var(--line);
 }
 
 .auth-tabs button {
-  min-height: 48px;
+  min-height: 46px;
   border: 0;
   border-bottom: 2px solid transparent;
   color: var(--muted);
@@ -224,50 +184,41 @@ a:focus-visible {
 .auth-tabs button[aria-selected="true"] {
   border-bottom-color: var(--accent);
   color: var(--ink);
-  font-weight: 750;
+  font-weight: 700;
 }
 
-.auth-form {
-  display: grid;
-  gap: 22px;
-}
+.auth-form { display: grid; gap: 18px; }
 
-.auth-form label,
-.user-search label {
+.auth-form label {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   color: var(--text-2);
-  font-size: 0.83rem;
-  font-weight: 720;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.auth-form input,
-.user-search input {
+.auth-form input {
   width: 100%;
-  min-height: 50px;
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line-firm);
+  border-radius: 6px;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .primary-action {
-  min-height: 52px;
+  min-height: 46px;
   border: 0;
-  border-radius: 4px;
-  color: var(--bg);
+  border-radius: 6px;
+  color: #ffffff;
   background: var(--accent);
-  font-weight: 780;
+  font-weight: 700;
   cursor: pointer;
 }
+.primary-action:hover:not(:disabled) { background: var(--accent-strong); }
 
-.primary-action:hover:not(:disabled) {
-  background: var(--accent-strong);
-}
-
-/* 둘러보기는 양식 뒤에 선다. 큰 버튼이면 데모 장치가 먼저 보인다 */
-.auth-secondary { margin: 2px 0 0; text-align: center; }
+.auth-secondary { margin: 4px 0 0; text-align: center; }
 
 .link-action {
   min-height: 32px;
@@ -280,56 +231,36 @@ a:focus-visible {
   text-underline-offset: 3px;
   cursor: pointer;
 }
-
 .link-action:hover:not(:disabled) { color: var(--text); }
-.link-action:disabled { color: var(--text-3); cursor: default; }
+.link-action:disabled { color: var(--text-4); cursor: default; }
 
-/* 초대 링크를 타고 온 사람에게 왜 로그인해야 하는지 알려 준다 */
 .auth-invite {
   margin: 14px 0 0;
   padding: 10px 14px;
-  border-left: 2px solid var(--accent);
+  border-left: 3px solid var(--accent);
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.6;
   background: var(--accent-soft);
 }
 
-/* 그룹 대화 머리글의 초대 링크 복사 */
-.invite-copy {
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  color: var(--text-2);
-  background: transparent;
-  font-size: 12px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.invite-copy:hover { border-color: var(--accent); color: var(--text); }
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-/* 테스트 환경 고지. 양식 아래에 조용히 둔다 */
 .auth-note { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 
 .form-error {
-  min-height: 24px;
-  margin: 0;
+  min-height: 20px;
+  margin: 4px 0 0;
   color: var(--danger);
-  font-size: 0.84rem;
+  font-size: 13px;
 }
 
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+/* ── Main App Shell: Matte Graphite Rail + Cool Snow Canvas ──── */
 .app-shell {
   display: grid;
   height: 100svh;
-  grid-template-columns: 344px minmax(0, 1fr);
-  background: var(--canvas);
+  grid-template-columns: 268px minmax(0, 1fr);
+  background: var(--bg);
 }
 
 .sidebar-layer,
@@ -340,295 +271,295 @@ button:disabled {
 
 .room-sidebar {
   display: flex;
-  border-right: 1px solid var(--line);
   flex-direction: column;
-  background: var(--surface);
+  background: var(--rail);
+  color: var(--rail-text);
+  border-right: 1px solid #0f1115;
 }
 
 .sidebar-header {
   display: flex;
-  min-height: 96px;
-  padding: 20px 22px;
+  height: 52px;
+  padding: 0 18px;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  background: var(--rail-head);
+  border-bottom: 1px solid var(--rail-border);
+  flex: none;
 }
 
 .mobile-close,
-.mobile-room-trigger {
-  display: none;
+.mobile-room-trigger { display: none; }
+
+.sidebar-controls {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rail-border);
+  display: grid;
+  gap: 8px;
+  flex: none;
 }
 
-.user-search {
-  position: relative;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--line);
-}
+.group-create { margin: 0; padding: 0; }
+.group-create-row { display: flex; gap: 6px; }
 
-.user-search label {
-  margin-bottom: 8px;
-}
-
+.group-create input,
 .user-search input {
-  min-height: 44px;
-  background: var(--canvas);
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f4f6;
+  font-size: 12px;
 }
+
+.group-create input::placeholder,
+.user-search input::placeholder { color: #9ca3af; }
+
+.group-create button {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f3f4f6;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.group-create button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+
+.user-search { position: relative; }
 
 .search-results {
   position: absolute;
-  z-index: 8;
-  top: calc(100% - 8px);
-  right: 20px;
-  left: 20px;
+  z-index: 12;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
   padding: 6px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: #1f232b;
+  color: #f3f4f6;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 .search-results > p {
-  padding: 12px;
+  padding: 10px;
   margin: 0;
-  color: var(--muted);
-  font-size: 0.82rem;
+  color: #9ca3af;
+  font-size: 12.5px;
 }
 
 .search-results button {
   display: grid;
   width: 100%;
-  min-height: 52px;
-  padding: 7px 9px;
+  min-height: 44px;
+  padding: 6px 8px;
   border: 0;
+  border-radius: 6px;
   align-items: center;
-  grid-template-columns: 34px 1fr auto;
-  gap: 10px;
+  grid-template-columns: 30px 1fr auto;
+  gap: 9px;
   text-align: left;
   background: transparent;
+  color: #f3f4f6;
+  font-size: 13px;
   cursor: pointer;
 }
+.search-results button:hover { background: rgba(255, 255, 255, 0.08); }
+.search-results button > span:last-child { color: #38bdf8; font-size: 11.5px; font-weight: 700; }
 
-.search-results button:hover {
-  background: var(--surface-muted);
-}
-
-.search-results button > span:last-child {
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 750;
-}
+.sidebar-error { padding: 0 14px; color: #fca5a5; }
 
 .room-list {
+  flex: 1;
   min-height: 0;
+  padding: 12px 0;
   overflow-y: auto;
 }
 
+.room-group-section + .room-group-section { margin-top: 14px; }
+
 .room-list-label {
-  padding: 18px 20px 10px;
+  padding: 6px 18px 5px;
   margin: 0;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 780;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
+.room-list > .room-group-section > button,
 .room-list > button {
-  position: relative;
   display: grid;
-  width: 100%;
-  min-height: 78px;
-  padding: 13px 18px;
+  width: calc(100% - 20px);
+  height: 34px;
+  margin: 1px 10px;
+  padding: 0 10px;
   border: 0;
+  border-radius: 7px;
   align-items: center;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 9px;
   text-align: left;
   background: transparent;
+  color: #b4bcc8;
+  font-size: 13.5px;
   cursor: pointer;
 }
 
-.room-list > button::before {
-  position: absolute;
-  top: 11px;
-  bottom: 11px;
-  left: 0;
-  width: 3px;
-  background: transparent;
-  content: "";
+.room-list button:hover { background: rgba(255, 255, 255, 0.06); color: #f3f4f6; }
+
+.room-list button.has-unread { color: #ffffff; font-weight: 700; }
+
+.room-list button[aria-current="page"] {
+  background: var(--rail-active);
+  color: #ffffff;
+  font-weight: 700;
 }
 
-.room-list > button:hover {
-  background: var(--surface);
-}
+.room-prefix { display: grid; place-items: center; }
+.room-hash { color: #9ca3af; font-size: 14px; font-weight: 600; }
+.room-list button[aria-current="page"] .room-hash { color: #38bdf8; }
+.room-presence-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--online); }
 
-.room-list > button[aria-current="page"] {
-  background: var(--accent-soft);
-}
-
-.room-list > button[aria-current="page"]::before {
-  background: var(--accent);
-}
-
-.avatar,
-.message-avatar {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  place-items: center;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 800;
-}
-
-.room-copy,
-.room-title-row {
-  min-width: 0;
-}
-
-.room-title-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
+.room-copy, .room-title-row { min-width: 0; display: block; }
 .room-title-row strong {
-  overflow: hidden;
-  font-size: 0.91rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.room-title-row time {
-  color: var(--text-3);
-  font-size: 0.67rem;
-}
-
-.room-preview {
   display: block;
-  margin-top: 5px;
   overflow: hidden;
-  color: var(--muted);
-  font-size: 0.78rem;
+  font-weight: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .unread-count {
   display: grid;
-  min-width: 22px;
-  height: 22px;
+  min-width: 19px;
+  height: 18px;
   padding: 0 6px;
-  border-radius: var(--radius);
+  border-radius: 999px;
   place-items: center;
-  color: var(--bg);
-  background: var(--accent);
-  font-size: 0.67rem;
-  font-weight: 800;
+  color: #ffffff;
+  background: #0284c7;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .empty-copy {
-  padding: 12px 20px;
+  padding: 12px 18px;
   margin: 0;
-  color: var(--muted);
-  font-size: 0.82rem;
+  color: #9ca3af;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 
+.avatar {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  place-items: center;
+  background: #334155;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ── Right Workspace ─────────────────────────────────────────── */
 .workspace {
   display: grid;
   min-width: 0;
   min-height: 0;
-  /* 상단 바 · 알림 자리 · 대화. 알림 자리는 비어 있으면 0이 된다(ChatShell 참고) */
-  grid-template-rows: 48px auto minmax(0, 1fr);
+  grid-template-rows: 40px auto minmax(0, 1fr);
+  background: var(--bg);
 }
 
 .utility-bar {
-  position: relative;
   display: flex;
   min-width: 0;
   padding: 0 24px;
   align-items: center;
   justify-content: flex-end;
-  gap: 20px;
+  gap: 16px;
   border-bottom: 1px solid var(--line);
-  /* 스크롤이 뒤로 지나가므로 반투명이되, 어두운 쪽이어야 한다.
-     밝은 rgba가 남아 있어 대비 1.09:1이었다. hex만 훑고 rgba를 놓쳤다. */
-  background: rgba(14, 16, 17, 0.92);
-  backdrop-filter: blur(8px);
+  background: var(--surface);
+  font-size: 12.5px;
 }
 
-.utility-bar p {
-  display: flex;
-  margin: 0;
-  align-items: baseline;
-  gap: 7px;
-  font-size: 0.78rem;
-}
-
-.utility-bar p span {
-  color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
+.utility-bar p { margin: 0; color: var(--text); }
 .utility-bar button {
-  min-height: 36px;
+  min-height: 32px;
   border: 0;
   color: var(--muted);
   background: transparent;
   cursor: pointer;
 }
+.utility-bar button:hover { color: var(--ink); }
 
 .connection-notice {
   padding: 8px 24px;
   margin: 0;
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: 0.78rem;
+  font-size: 12.5px;
   text-align: center;
 }
 
-.notice-error {
-  color: var(--danger);
-  background: rgba(248, 113, 113, 0.10);
-}
+.notice-error { color: var(--danger); background: #fef2f2; }
 
 .conversation {
   position: relative;
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-rows: 84px minmax(0, 1fr) auto;
-  background: var(--canvas);
+  grid-template-rows: 52px minmax(0, 1fr) auto;
+  background: var(--bg);
 }
 
 .conversation-header {
-  display: grid;
-  padding: 0 clamp(18px, 3vw, 36px);
+  display: flex;
+  padding: 0 24px;
   align-items: center;
-  /* 제목 / 초대 링크 / 멤버: 초대 링크가 생기면서 세 칸이 됐다 */
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 14px;
+  gap: 12px;
   border-bottom: 1px solid var(--line);
-  /* 예전 밝은 테마의 유리 효과가 남아 있었다. 어두운 배경 위에 흰색 92%를 얹으면
-     #ebebeb이 되고 그 위의 밝은 글자가 1.12:1이 된다. axe가 잡았다. */
-  background: var(--surface);
+  background: var(--bg);
 }
+
+.conversation-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.conversation-hash { font-size: 17px; font-weight: 700; color: var(--accent); }
 
 .conversation-header h1 {
   margin: 0;
-  font-size: 1.18rem;
+  font-size: 16px;
+  font-weight: 800;
   letter-spacing: -0.02em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.conversation-header div > p {
-  display: flex;
-  margin: 6px 0 0;
+.conversation-title-group > p {
+  display: inline-flex;
+  margin: 0 0 0 4px;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .connection-dot {
@@ -636,35 +567,39 @@ button:disabled {
   height: 7px;
   border-radius: 50%;
   background: var(--text-4);
+  flex: none;
 }
-
-.connection-online {
-  background: var(--success);
-}
-
-.connection-connecting {
-  background: var(--warning);
-}
+.connection-online { background: var(--online); }
+.connection-connecting { background: var(--warn); }
 
 .member-summary {
-  max-width: 34ch;
+  max-width: 28ch;
   margin: 0;
   overflow: hidden;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/*
- * 대화는 아래에서 쌓인다.
- *
- * 전에는 메시지가 적으면 위에 붙고 아래가 통째로 비었다. 메신저는 그러지 않는다.
- * 마지막 메시지가 입력창 바로 위에 있어야 한다. flex로 아래에 붙인다.
- */
+.invite-copy {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-firm);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.invite-copy:hover { background: var(--surface); border-color: var(--ink); }
+
+/* ── Flat Left-Aligned Message Stream ────────────────────────── */
 .message-timeline {
   min-height: 0;
-  padding: 28px clamp(18px, 4vw, 54px);
+  padding: 18px 0 16px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -673,7 +608,6 @@ button:disabled {
   overscroll-behavior: contain;
 }
 
-/* 아래에 붙이면 넘칠 때 위쪽이 잘린다. 자식들이 줄어들지 않게 막는다 */
 .message-timeline > * { flex: none; }
 .message-timeline > :first-child { margin-top: auto; }
 
@@ -690,81 +624,68 @@ button:disabled {
 }
 
 .conversation-empty h2,
-.no-room h1 {
-  margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.8rem);
-  letter-spacing: -0.045em;
-}
+.no-room h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.no-room > p:last-child { max-width: 44ch; margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-.conversation-empty > p:last-child,
-.no-room > p:last-child {
-  max-width: 46ch;
-  margin: 14px 0 0;
-  color: var(--muted);
-  line-height: 1.65;
-}
-
-/*
- * 한 메시지의 한 줄.
- *
- * 전에는 메시지마다 18px씩 띄우고 이름과 시각이 각각 한 줄을 차지해
- * 1280×800 화면에 다섯 개가 들어갔다. Discord는 같은 크기 화면에 여덟 개가 들어간다.
- * 이어지는 줄은 2px만 띄우고 이름·시각을 반복하지 않는다.
- */
-.message-row {
-  display: flex;
-  max-width: min(720px, 84%);
-  margin: 0 auto 2px 0;
-  align-items: flex-end;
-  gap: 10px;
-  animation: message-in 220ms ease-out both;
-}
-
-/* 사람이 바뀌거나 시간이 벌어지면 그때만 크게 띄운다 */
-.message-row.is-head { margin-top: 14px; }
-
-/* 묶음의 마지막 줄 뒤는 조금 더 띄워 묶음의 경계가 보이게 한다 */
-.message-row.is-tail { margin-bottom: 4px; }
-
-/* 날짜 구분선. 데모 시드가 5일치를 만드는데 전에는 어디가 어제인지 알 수 없었다 */
 .day-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 22px 0 14px;
-  color: var(--text-3);
-  font-size: 12px;
+  margin: 8px 24px 16px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
 }
-
 .day-divider::before,
-.day-divider::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: var(--line);
-}
+.day-divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
 
-.message-mine {
-  margin-right: 0;
-  margin-left: auto;
-  justify-content: flex-end;
+.message-row {
+  display: flex;
+  width: 100%;
+  padding: 7px 26px;
+  align-items: flex-start;
+  gap: 12px;
 }
+.message-row:hover { background: #f8fafc; }
+.message-row.is-run { padding-top: 2px; padding-bottom: 5px; }
+.message-row.is-head { margin-top: 4px; }
 
 .message-avatar {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 auto;
-  font-size: 0.72rem;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.message-avatar.av-sky { background: #e0f2fe; color: #0369a1; }
+.message-avatar.av-slate { background: #e2e8f0; color: #1e293b; }
+.message-avatar.av-mint { background: #d1fae5; color: #065f46; }
+.message-avatar-blank { background: none; }
+
+.message-block { min-width: 0; flex: 1; }
+
+.message-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
 }
 
-/* 이어지는 줄은 아바타 자리만 비운다. 말풍선이 위 줄과 같은 세로선에 선다 */
-.message-avatar-blank { background: none; border: 0; }
-
-.message-block {
-  min-width: 0;
+.message-sender {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
-/* 봇을 사람인 척 두지 않는다. 색이 아니라 글자로 적어 색각과 무관하게 읽힌다 */
+.message-time {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .bot-badge {
   margin-left: 6px;
   padding: 1px 5px;
@@ -773,84 +694,47 @@ button:disabled {
   color: var(--accent);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  vertical-align: 1px;
 }
 
-.message-sender {
-  margin: 0 0 4px;
-  color: var(--text-3);
-  font-size: 0.74rem;
-  font-weight: 730;
+.message-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .message-bubble {
-  padding: 11px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius) var(--radius) var(--radius) 2px;
-  background: var(--surface);
-}
-
-.message-mine .message-bubble {
-  border-color: var(--accent);
-  border-radius: var(--radius) var(--radius) 2px var(--radius);
-  color: var(--bg);
-  background: var(--accent);
-}
-
-.message-row[data-status="FAILED"] .message-bubble {
-  /* 다크에서 밝은 분홍 면은 눈을 때린다. 테두리와 글자로만 말한다. */
-  border-color: var(--danger);
-  color: var(--danger);
-  background: rgba(248, 113, 113, 0.08);
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .message-bubble p {
   margin: 0;
-  overflow-wrap: anywhere;
+  font-size: 14.5px;
   line-height: 1.52;
+  color: var(--ink);
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
-/* 말풍선과 시각이 한 줄에 선다. 전에는 시각이 아래 한 줄을 통째로 썼다 */
-.message-line {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-.message-mine .message-line { flex-direction: row-reverse; }
+.message-row[data-status="FAILED"] .message-bubble p { color: var(--danger); }
 
 .message-meta {
-  display: flex;
-  flex: none;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-bottom: 2px;
-  color: var(--text-3);
   font-size: 11px;
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.message-retry {
-  min-height: 28px;
-  margin-top: 5px;
-  padding: 0 8px;
-  border: 1px solid var(--danger);
-  border-radius: 3px;
-  color: var(--danger);
-  background: transparent;
-  cursor: pointer;
-}
-
-/* 색만으로 상태를 말하지 않는다. 점과 글자를 함께 둔다. */
 .delivery-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .delivery-badge i {
@@ -862,215 +746,76 @@ button:disabled {
 }
 
 .delivery-sending,
-.delivery-accepted {
-  color: var(--warn);
-}
+.delivery-accepted,
+.delivery-unknown { color: var(--warn); }
+.delivery-persisted { color: var(--ok); }
+.delivery-failed { color: var(--danger); }
 
-.delivery-persisted {
-  color: var(--ok);
-}
-
-.delivery-failed {
+.message-retry {
+  min-height: 28px;
+  margin-top: 6px;
+  margin-right: 6px;
+  padding: 0 9px;
+  border: 1px solid #fecaca;
+  border-radius: 5px;
   color: var(--danger);
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.message-error {
-  max-width: 48ch;
-  margin: 5px 0 0;
-  color: var(--danger);
-  font-size: 0.7rem;
-}
+.message-error { margin: 5px 0 0; color: var(--danger); font-size: 12px; }
 
+/* ── Composer ────────────────────────────────────────────────── */
 .composer {
+  padding: 0 24px 18px;
+  background: var(--bg);
+}
+
+.composer-box {
   display: grid;
-  padding: 14px clamp(18px, 4vw, 54px) 18px;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: 10px;
-  border-top: 1px solid var(--line);
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--line-firm);
+  border-radius: 9px;
   background: var(--surface);
 }
 
 .composer textarea {
-  min-height: 50px;
-  max-height: 140px;
-  padding: 13px 14px;
+  min-height: 36px;
+  max-height: 130px;
+  padding: 7px 0;
   resize: none;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border: 0;
   color: var(--ink);
-  background: var(--surface);
+  background: transparent;
+  font-size: 14px;
   line-height: 1.45;
 }
+.composer textarea:focus-visible { outline: none; }
+.composer-box:focus-within { border-color: var(--accent); background: #ffffff; }
 
-.composer-actions {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.composer-actions span {
-  padding-bottom: 11px;
-  color: var(--text-3);
-  font-size: 0.65rem;
-}
+.composer-actions { display: flex; align-items: center; gap: 10px; }
+.composer-actions span { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 
 .composer-actions button {
-  min-width: 82px;
-  min-height: 50px;
+  height: 34px;
+  min-width: 66px;
+  padding: 0 15px;
   border: 0;
-  border-radius: 4px;
-  color: var(--bg);
+  border-radius: 6px;
+  color: #ffffff;
   background: var(--accent);
-  font-weight: 760;
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
 }
+.composer-actions button:hover:not(:disabled) { background: var(--accent-strong); }
 
-@keyframes enter-up {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes message-in {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 840px) {
-  .auth-shell {
-    display: block;
-    min-height: 100svh;
-    overflow-y: auto;
-  }
-
-  .auth-intro {
-    min-height: 50svh;
-    padding: 24px;
-  }
-
-  .auth-panel {
-    min-height: 50svh;
-    padding: 34px 24px 48px;
-  }
-
-  .app-shell {
-    display: block;
-  }
-
-  .workspace {
-    height: 100svh;
-  }
-
-  .sidebar-layer {
-    position: fixed;
-    visibility: hidden;
-    z-index: 30;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: min(88vw, 356px);
-    transform: translateX(-102%);
-    transition: transform 190ms ease-out;
-  }
-
-  .sidebar-layer.sidebar-open {
-    visibility: visible;
-    transform: translateX(0);
-  }
-
-  .sidebar-scrim {
-    position: fixed;
-    z-index: 29;
-    inset: 0;
-    border: 0;
-    background: rgba(16, 24, 39, 0.42);
-  }
-
-  .mobile-close,
-  .mobile-room-trigger {
-    display: inline-flex;
-    min-width: 44px;
-    min-height: 44px;
-    border: 1px solid var(--line-strong);
-    border-radius: 4px;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface);
-    cursor: pointer;
-  }
-
-  .conversation-header {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .conversation-header .member-summary {
-    display: none;
-  }
-
-  .utility-bar {
-    padding: 0 14px;
-    gap: 12px;
-  }
-
-  .message-timeline {
-    padding: 22px 14px;
-  }
-
-  .message-row {
-    max-width: 92%;
-  }
-
-  .composer {
-    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
-  }
-
-  .composer-actions span {
-    display: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .utility-bar p span {
-    display: none;
-  }
-
-  .auth-intro::after {
-    right: -44vw;
-    bottom: -35vw;
-    width: 105vw;
-  }
-
-  .conversation {
-    grid-template-rows: 74px minmax(0, 1fr) auto;
-  }
-
-  .conversation-header {
-    padding: 0 12px;
-  }
-
-  .composer {
-    grid-template-columns: minmax(0, 1fr) 72px;
-  }
-
-  .composer-actions button {
-    min-width: 72px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ── 명령 팔레트 (DESIGN.md) ────────────────────────────────
-   방 이동을 키보드로. 어두운 화면이라 그림자 대신 배경 한 단계와 옅은 테두리로 띄운다. */
-
+/* ── Command Palette ─────────────────────────────────────────── */
 .palette-backdrop {
   position: fixed;
   inset: 0;
@@ -1078,15 +823,16 @@ button:disabled {
   display: grid;
   place-items: start center;
   padding-top: 14vh;
-  background: rgba(8, 9, 10, 0.72);
+  background: rgba(15, 23, 42, 0.45);
 }
 
 .palette {
-  width: min(560px, calc(100vw - 32px));
-  background: var(--raised);
+  width: min(540px, calc(100vw - 32px));
+  background: var(--bg);
   border: 1px solid var(--line-firm);
-  border-radius: var(--radius);
+  border-radius: 10px;
   overflow: hidden;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
 }
 
 .palette-input {
@@ -1095,22 +841,12 @@ button:disabled {
   border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   font-size: 14px;
-  letter-spacing: -0.01em;
 }
-
-.palette-input::placeholder { color: var(--text-4); }
 .palette-input:focus { outline: none; }
 
-.palette-results {
-  max-height: 320px;
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto;
-  list-style: none;
-}
-
+.palette-results { max-height: 320px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
 .palette-item {
   display: flex;
   align-items: center;
@@ -1119,89 +855,185 @@ button:disabled {
   width: 100%;
   padding: 9px 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-2);
   font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
-
-/* 키보드 선택과 마우스 hover가 같은 표시를 쓴다. 둘이 다르면 지금 무엇이 선택됐는지
-   헷갈린다. 그래서 hover에서도 active를 옮긴다(onMouseEnter). */
-.palette-item.is-active {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
+.palette-item.is-active { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .palette-item em {
-  flex: none;
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--bg);
+  color: #ffffff;
   font-size: 11px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 700;
 }
+.palette-empty { padding: 18px 10px; color: var(--muted); font-size: 13px; text-align: center; }
+.palette-hint { margin: 0; padding: 9px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.palette-hint kbd { padding: 1px 5px; border: 1px solid var(--line-firm); border-radius: 4px; background: var(--surface); font-family: inherit; }
 
-.palette-empty {
-  padding: 18px 10px;
-  color: var(--text-4);
-  font-size: 13px;
-  text-align: center;
-}
-
-.palette-hint {
-  margin: 0;
-  padding: 9px 14px;
-  border-top: 1px solid var(--line);
-  color: var(--text-4);
-  font-size: 11px;
-}
-
-.palette-hint kbd {
-  padding: 1px 5px;
+/* ── Group Management Dialog & Invite Preview ────────────────── */
+.group-management {
+  position: fixed;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100svh - 48px);
+  overflow: auto;
   border: 1px solid var(--line-firm);
-  border-radius: 3px;
-  background: var(--surface);
-  font-family: inherit;
-  font-size: 11px;
+  border-radius: 10px;
+  padding: 22px;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
 }
-
-/* Group actions use the existing surfaces and type scale. */
-.group-create { padding: 18px 20px; border-bottom: 1px solid var(--line); }
-.group-create input { min-height: 42px; margin: 8px 0; background: var(--bg); }
-.group-create input, .invite-field input { display: block; width: 100%; min-width: 0; padding: 10px 12px; color: var(--text); border: 1px solid var(--line-firm); border-radius: var(--radius); background: var(--bg); }
-.group-create input::placeholder { color: var(--text-3); }
-.group-create button,
+.group-management::backdrop { background: rgba(15, 23, 42, 0.45); }
+.group-management header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.group-management h2 { font-size: 17px; font-weight: 800; margin: 0; }
+.group-management h3 { font-size: 14px; font-weight: 700; margin: 0 0 6px; }
+.group-management p { font-size: 13px; margin: 0 0 10px; }
+.group-management section {
+  padding: 14px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.group-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .group-management button,
 .invite-preview > button:not(.link-action),
-.history-more { min-height: 36px; border: 1px solid var(--line-firm); border-radius: var(--radius); padding: 8px 12px; background: var(--raised); color: var(--text-2); cursor: pointer; }
-.group-create button { width: 100%; }
-.group-management { position: fixed; width: min(560px, calc(100vw - 32px)); max-height: calc(100svh - 48px); overflow: auto; border: 1px solid var(--line-firm); border-radius: 10px; padding: 24px; background: var(--surface); color: var(--text); line-height: 1.65; }
-.group-management::backdrop { background: rgb(0 0 0 / 65%); }
-.group-management header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.group-management h2 { font-size: 20px; margin: 0; }
-.group-management h3 { font-size: 16px; margin: 24px 0 8px; }
-.group-management p { font-size: 14px; }
-.group-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.group-management .danger-text { color: var(--danger); }
-.group-members { padding: 0; margin: 24px 0; list-style: none; }
-.group-members li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.invite-field { display: grid; gap: 8px; margin-top: 16px; }
-.muted { color: var(--text-3); }
+.history-more {
+  min-height: 34px;
+  border: 1px solid var(--line-firm);
+  border-radius: 6px;
+  padding: 6px 11px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.group-management section .group-actions button:first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+.group-management .danger-text { color: var(--danger); border-color: #fecaca; }
+.group-members { padding: 0; margin: 16px 0; list-style: none; }
+.group-members li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.invite-field { display: grid; gap: 8px; margin-top: 12px; }
+.invite-field input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-firm);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+}
+.muted { color: var(--muted); }
 .invite-preview { min-width: 0; overflow-y: auto; padding: clamp(24px, 6vw, 72px); align-self: center; max-height: 100%; }
-.invite-preview h1 { font-size: 28px; overflow-wrap: anywhere; }
-.invite-preview p { line-height: 1.7; }
+.invite-preview h1 { font-size: 26px; overflow-wrap: anywhere; }
+.invite-preview p { line-height: 1.65; }
 .invite-preview .link-action { display: block; margin-top: 12px; }
 .history-more { align-self: center; margin-bottom: 12px; }
-.latest-messages { position: absolute; bottom: 106px; left: 50%; transform: translateX(-50%); z-index: 2; border: 1px solid var(--line-firm); border-radius: 20px; padding: 8px 16px; white-space: nowrap; color: var(--text); background: var(--raised); cursor: pointer; }
-.delivery-unknown { color: var(--warn); }
-.conversation-header h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 800px) {
-  .conversation-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
+.latest-messages {
+  position: absolute;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  border: 1px solid var(--line-firm);
+  border-radius: 999px;
+  padding: 7px 14px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+}
+
+/* ── Mobile Responsive ───────────────────────────────────────── */
+@media (max-width: 840px) {
+  .auth-shell { display: block; min-height: 100svh; overflow-y: auto; }
+  .auth-intro { min-height: 36svh; padding: 24px; }
+  .auth-panel { min-height: 50svh; padding: 32px 24px 48px; }
+  .app-shell { display: block; }
+  .workspace { height: 100svh; }
+  .sidebar-layer {
+    position: fixed;
+    visibility: hidden;
+    z-index: 30;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(86vw, 310px);
+    transform: translateX(-102%);
+    transition: transform 180ms ease-out;
+  }
+  .sidebar-layer.sidebar-open { visibility: visible; transform: translateX(0); }
+  .sidebar-scrim { position: fixed; z-index: 29; inset: 0; border: 0; background: rgba(15, 23, 42, 0.45); }
+  .mobile-close {
+    display: inline-flex;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    align-items: center;
+    background: transparent;
+    color: #f3f4f6;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .mobile-room-trigger {
+    display: inline-flex;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line-firm);
+    border-radius: 6px;
+    align-items: center;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .conversation-header { padding: 0 14px; }
+  .conversation-header .member-summary { display: none; }
+  .utility-bar { padding: 0 14px; }
+  .message-row { padding: 7px 14px; }
+  .composer { padding: 0 12px max(12px, env(safe-area-inset-bottom)); }
   .group-management { padding: 18px; }
 }
-@media (max-height: 680px) { .room-sidebar { overflow-y: auto; } .room-list { flex-shrink: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
